@@ -4,7 +4,7 @@ game-like 語言學習 App，著重臺灣高中學測英文複習。以 Tauri 2 
 
 GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 
-下載：[muslingo 0.2.0 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.2.0)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
+下載：[muslingo 0.2.1 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.2.1)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
 
 ## 功能
 
