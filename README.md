@@ -59,14 +59,17 @@ java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <產出的 apk 路徑>
 
 ## Cloudflare Pages 部署
 
-`dist/index.html` 為可直接部署的單檔版（與 `src/index.html` 相同內容）。
+網頁版以 Cloudflare Pages 原生 Git integration 同步 GitHub `main`：push 到 `main` 後自動部署最新版。`src/index.html` 與 `dist/index.html` 內容相同，為單檔版。
 
-- 方式一：在 Cloudflare Pages 建立專案後，上傳 `dist` 資料夾。
-- 方式二：使用 Wrangler：
+Pages 專案設定：
 
-```sh
-npx wrangler pages deploy dist
-```
+- Project name：`muslingo`
+- Production branch：`main`
+- Root directory：`/`
+- Build command：`mkdir -p pages-dist && cp src/index.html pages-dist/`
+- Build output directory：`pages-dist`
+
+不要把 `dist/` 當作 Pages 輸出目錄，否則會連 `.apk` 與 `.deb` 一起發布。首次設定需在 Cloudflare dashboard 授權 GitHub 儲存庫 `HaveLightII/Muslingo`（Workers & Pages → Create → Pages → Connect to Git）。
 
 ## 最終產物（dist/）
 

@@ -37,7 +37,7 @@
 
 - `muslingo-0.1.0-arm64.apk`：11,274,499 bytes，SHA-256 `dfa1592906f2633d6b41707bcfbb4fca4cbce5f9da3f9f86a89f2261bad5b3cd`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.1.0；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3），可側載，非正式發行簽章。
 - `muslingo_0.1.0_amd64.deb`：3,098,736 bytes，SHA-256 `6c79b12b22f67404fdb76ef0d4de54b2985cb160d5ee60e1cb56150b6402612b`。Package `muslingo`，Version 0.1.0，Architecture amd64，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`，Maintainer `HaveLightII`。
-- `index.html`：113,649 bytes，SHA-256 `49114abd436b43c3e98ef9060aa70e5f69475dfa0074b43a422706d9cd4fdb02`。與 `src/index.html` 內容相同，可部署至 Cloudflare Pages（上傳 `dist` 或 `npx wrangler pages deploy dist`）。
+- `index.html`：113,649 bytes，SHA-256 `49114abd436b43c3e98ef9060aa70e5f69475dfa0074b43a422706d9cd4fdb02`。與 `src/index.html` 內容相同，為 Cloudflare Pages 網頁版來源。
 
 ## 建置指令（遠端主機）
 
@@ -59,5 +59,6 @@
 ## 未驗證項目
 
 - 未在實體 Android 裝置安裝執行 APK；未驗證 WebView 內 speechSynthesis 語音可用性（無語音時有文字提示降級）。
-- 未實際安裝 .deb 執行桌面版；未實際部署至 Cloudflare Pages。
+- 未實際安裝 .deb 執行桌面版。
+- Cloudflare Pages 尚未部署：2026-12-19 檢查裝置環境變數、shell rc 檔與 Wrangler 設定目錄，未找到可用 Cloudflare API token，`wrangler whoami` 顯示未登入；`muslingo.pages.dev` 尚不存在。同步方式採 Pages 原生 Git integration（project `muslingo`、production branch `main`、root `/`、build command `mkdir -p pages-dist && cp src/index.html pages-dist/`、output `pages-dist`），待使用者在 Cloudflare dashboard 授權 GitHub 儲存庫 `HaveLightII/Muslingo` 後建立專案並驗證部署對應最新 commit。不要把 `dist/` 當輸出目錄。
 - 級分估計為練習用粗估，非官方換算。

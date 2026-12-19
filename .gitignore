@@ -6,3 +6,4 @@ src-tauri/gen/android/.gradle/
 src-tauri/gen/apple/
 *.log
 .DS_Store
+pages-dist/
