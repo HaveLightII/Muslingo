@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tw.havelight.muslingo</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>muslingo</name>
+  <summary>game-like 語言學習 App，著重臺灣高中學測英文複習</summary>
+  <description>
+    <p>muslingo 是著重臺灣高中學測英文複習的 game-like 語言學習 App，離線可用，學習進度保存在裝置本機。</p>
+    <p>題型包含單字挑戰、綜合測驗、文意選填、閱讀測驗、篇章結構、聽力與聽寫、每日挑戰、計時模擬測驗，以及 112 至 114 學年度學測歷屆試題練習，逐題附繁體中文解析。</p>
+    <p>遊戲化機制包含 XP 與等級、連續學習天數、寶石、連對 combo、生命值、關卡地圖與成就；答錯題目自動收錄錯題本，並依間隔複習排程再次練習。挑戰中途離開可從該題繼續，用時照算。</p>
+  </description>
+  <developer id="tw.havelight">
+    <name>HaveLightII</name>
+  </developer>
+  <url type="homepage">https://muslingo.pages.dev</url>
+  <url type="bugtracker">https://github.com/HaveLightII/Muslingo/issues</url>
+  <url type="vcs-browser">https://github.com/HaveLightII/Muslingo</url>
+  <launchable type="desktop-id">muslingo.desktop</launchable>
+  <icon type="stock">muslingo</icon>
+  <categories>
+    <category>Education</category>
+    <category>Languages</category>
+  </categories>
+  <keywords>
+    <keyword>英文</keyword>
+    <keyword>學測</keyword>
+    <keyword>單字</keyword>
+    <keyword>GSAT</keyword>
+    <keyword>vocabulary</keyword>
+  </keywords>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="0.2.2" date="2026-12-19">
+      <description>
+        <p>補齊 .deb 的 AppStream metainfo 與套件資訊，Ubuntu 應用中心可正確顯示開發者、授權、圖示與中文描述。</p>
+      </description>
+    </release>
+    <release version="0.2.1" date="2026-12-19" />
+    <release version="0.2.0" date="2026-12-19" />
+    <release version="0.1.0" date="2026-12-19" />
+  </releases>
+</component>

@@ -28,6 +28,9 @@
     "android": {
       "debugApplicationIdSuffix": ".debug"
     },
+    "category": "Education",
+    "copyright": "Copyright (C) 2026 HaveLightII",
+    "homepage": "https://muslingo.pages.dev",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -35,19 +38,26 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "license": "GPL-3.0-or-later",
+    "licenseFile": "../LICENSE",
     "linux": {
       "deb": {
-        "depends": []
+        "depends": [],
+        "files": {
+          "/usr/share/icons/hicolor/256x256/apps/muslingo.png": "icons/128x128@2x.png",
+          "/usr/share/icons/hicolor/64x64/apps/muslingo.png": "icons/64x64.png",
+          "/usr/share/metainfo/tw.havelight.muslingo.metainfo.xml": "metainfo/tw.havelight.muslingo.metainfo.xml"
+        },
+        "section": "education"
       }
     },
-    "targets": "all",
+    "longDescription": "muslingo 是著重臺灣高中學測英文複習的 game-like 語言學習 App，離線可用，學習進度保存在裝置本機。題型包含單字挑戰、綜合測驗、文意選填、閱讀測驗、篇章結構、聽力與聽寫、每日挑戰、計時模擬測驗，以及 112 至 114 學年度學測歷屆試題練習，逐題附繁體中文解析。遊戲化機制包含 XP 與等級、連續學習天數、寶石、連對 combo、生命值、關卡地圖與成就；答錯題目自動收錄錯題本並依間隔複習排程再次練習。挑戰中途離開可從該題繼續，用時照算。",
     "publisher": "HaveLightII",
-    "copyright": "Copyright (C) 2026 HaveLightII",
-    "license": "GPL-3.0-or-later",
-    "licenseFile": "../LICENSE"
+    "shortDescription": "game-like 語言學習 App，著重臺灣高中學測英文複習",
+    "targets": "all"
   },
   "identifier": "tw.havelight.muslingo",
   "mainBinaryName": "muslingo",
   "productName": "muslingo",
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

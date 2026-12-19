@@ -4,7 +4,7 @@ game-like 語言學習 App，著重臺灣高中學測英文複習。以 Tauri 2 
 
 GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 
-下載：[muslingo 0.2.1 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.2.1)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
+下載：[muslingo 0.2.1 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.2.1)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）；0.2.2 尚未發布 Release，產物在 `dist/`。
 
 ## 功能
 
@@ -30,7 +30,7 @@ GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 - `src/index.html`：單檔前端（HTML、CSS、JS 與題庫全內嵌），同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），不使用 bundler。
 - `data/`：題庫來源檔（`vocab.js`、`clozeBank.js`、`readingStructure.js`、`pastExam.js`），內容已組裝進 `src/index.html`；修改題庫後需重新組裝。
 - `docs/login-sync-proposal.md`：登入與跨裝置同步方案提案。
-- `src-tauri/`：Tauri 2 專案（版本 0.2.1，identifier `tw.havelight.muslingo`）。
+- `src-tauri/`：Tauri 2 專案（版本 0.2.2，identifier `tw.havelight.muslingo`）。
 - `test_data.mjs`：題庫資料完整性檢查（JS 語法、答案索引、選項數、空格標記等）。
 - `scripts/makeIcons.py`：以 Pillow 繪製 App 圖示（幾何 M 結合書頁意象，1024x1024），再以 `npx tauri icon src-tauri/icons/icon.png` 產生全套圖示。
 - `dist/`：最終產物。
@@ -71,8 +71,8 @@ java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <產出的 apk 路徑>
 
 ## 最終產物（dist/）
 
-- `muslingo-0.2.1-arm64.apk`：Android arm64，已以 uber-apk-signer 以 debug 金鑰簽章，可直接側載；非正式發行簽章。
-- `muslingo_0.2.1_amd64.deb`：Ubuntu／Debian amd64 安裝包，`sudo apt install ./muslingo_0.2.1_amd64.deb`。
+- `muslingo-0.2.2-arm64.apk`：Android arm64，已以 uber-apk-signer 以 debug 金鑰簽章，可直接側載；非正式發行簽章。
+- `muslingo_0.2.2_amd64.deb`：Ubuntu／Debian amd64 安裝包，`sudo apt install ./muslingo_0.2.2_amd64.deb`。含 AppStream metainfo，Ubuntu 應用中心可顯示開發者、授權、圖示與中文描述。
 - `index.html`：Cloudflare Pages 單檔版。
 
 各產物的大小與 SHA-256 見 `HANDOFF.md`。

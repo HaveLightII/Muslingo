@@ -1034,7 +1034,7 @@ function renderPastExam(){
   }
 }
 function exportStateText(){
-  return JSON.stringify({ app:'muslingo', version:'0.2.1', exportedAt:new Date().toISOString(), state:state, session:loadSavedSession() }, null, 2);
+  return JSON.stringify({ app:'muslingo', version:'0.2.2', exportedAt:new Date().toISOString(), state:state, session:loadSavedSession() }, null, 2);
 }
 function importStateText(text){
   let parsed;
@@ -1215,7 +1215,7 @@ function renderHome(){
     (state.totalAnswered ? '，正確率 ' + Math.round(state.totalCorrect / state.totalAnswered * 100) + '%。' : '。') +
     '<br>最佳連對 ' + state.bestCombo + ' 題。</p></div>';
   html += '</div>';
-  html += '<footer>muslingo 0.2.1，離線可用，進度保存在此裝置。一般練習題為原創；歷屆試題出處為大學入學考試中心，解析為原創。</footer>';
+  html += '<footer>muslingo 0.2.2，離線可用，進度保存在此裝置。一般練習題為原創；歷屆試題出處為大學入學考試中心，解析為原創。</footer>';
   appEl.innerHTML = html;
   bindTopBar();
   bindStartButtons();
