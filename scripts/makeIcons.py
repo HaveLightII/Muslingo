@@ -1,55 +1,61 @@
 #!/usr/bin/env python3
-"""Generate muslingo app icon (1024x1024 PNG) with PIL: gradient rounded
-square, open book and a star. No emoji involved."""
+"""Generate muslingo app icon (1024x1024 PNG) with Pillow.
+
+Design: a bold geometric letter M whose two stems read as the covers of an
+open book, with a small four-point spark above the center notch. Flat colors
+only (indigo-to-cyan gradient background matching the app accent colors,
+white foreground, yellow spark), no text. The foreground stays inside the
+central ~66% safe zone so Android adaptive-icon masks do not crop it; the
+background is full-bleed so it can serve as the adaptive background layer.
+Run `npx tauri icon src-tauri/icons/icon.png` afterwards to generate the
+full icon set (Android mipmap, Linux, Windows, iOS).
+"""
 import math
 import os
 from PIL import Image, ImageDraw
 
 SIZE = 1024
-img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+SCALE = 4
+S = SIZE * SCALE
 
-# vertical-diagonal gradient indigo -> cyan
-top = (79, 70, 229)
-bottom = (6, 182, 212)
-gradient = Image.new("RGBA", (SIZE, SIZE))
+top = (79, 70, 229)      # #4f46e5 app accent
+bottom = (6, 182, 212)   # #06b6d4 app accent2
+gradient = Image.new("RGBA", (S, S))
 gp = gradient.load()
-for y in range(SIZE):
-    for x in range(0, SIZE, 4):
-        t = (x + y) / (2 * SIZE)
+step = 8 * SCALE
+for y in range(0, S, step):
+    for x in range(0, S, step):
+        t = (x + y) / (2 * S)
         color = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,)
-        for dx in range(4):
-            if x + dx < SIZE:
-                gp[x + dx, y] = color
+        for dy in range(step):
+            for dx in range(step):
+                if x + dx < S and y + dy < S:
+                    gp[x + dx, y + dy] = color
 
-mask = Image.new("L", (SIZE, SIZE), 0)
-md = ImageDraw.Draw(mask)
-md.rounded_rectangle([24, 24, SIZE - 24, SIZE - 24], radius=210, fill=255)
-img.paste(gradient, (0, 0), mask)
-
+img = gradient
 d = ImageDraw.Draw(img)
 white = (255, 255, 255, 255)
-# open book: two page shapes
-cx, top_y, bot_y = SIZE // 2, 330, 730
-left = [(cx, top_y + 60), (cx - 300, top_y), (cx - 300, bot_y - 60), (cx, bot_y)]
-right = [(cx, top_y + 60), (cx + 300, top_y), (cx + 300, bot_y - 60), (cx, bot_y)]
-d.polygon(left, fill=white)
-d.polygon(right, fill=(226, 232, 255, 255))
-d.line([(cx, top_y + 60), (cx, bot_y)], fill=(79, 70, 229, 255), width=14)
-# text lines on pages
-line_color = (99, 102, 241, 255)
-for i in range(4):
-    y = top_y + 130 + i * 78
-    d.line([(cx - 245, y - 18), (cx - 55, y + 22)], fill=line_color, width=26)
-    d.line([(cx + 55, y + 22), (cx + 245, y - 18)], fill=line_color, width=26)
-# star above the book
-sx, sy, r_out, r_in = cx, 215, 95, 40
-points = []
-for i in range(10):
-    r = r_out if i % 2 == 0 else r_in
-    angle = -math.pi / 2 + i * math.pi / 5
-    points.append((sx + r * math.cos(angle), sy + r * math.sin(angle)))
-d.polygon(points, fill=(253, 224, 71, 255))
+yellow = (253, 224, 71, 255)
 
+def pt(x, y):
+    return (x * SCALE, y * SCALE)
+
+# Geometric M / open book, x 300-724, y 330-700 (inside central safe zone)
+m_shape = [pt(300, 700), pt(300, 330), pt(402, 330), pt(512, 522),
+           pt(622, 330), pt(724, 330), pt(724, 700), pt(632, 700),
+           pt(632, 468), pt(512, 652), pt(392, 468), pt(392, 700)]
+d.polygon(m_shape, fill=white)
+
+# Four-point spark above the center notch
+cx, cy, r_out, r_in = 512, 248, 72, 22
+spark = []
+for i in range(8):
+    r = r_out if i % 2 == 0 else r_in
+    angle = -math.pi / 2 + i * math.pi / 4
+    spark.append(pt(cx + r * math.cos(angle), cy + r * math.sin(angle)))
+d.polygon(spark, fill=yellow)
+
+img = img.resize((SIZE, SIZE), Image.LANCZOS)
 out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src-tauri", "icons")
 os.makedirs(out_dir, exist_ok=True)
 out_path = os.path.join(out_dir, "icon.png")

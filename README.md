@@ -4,12 +4,14 @@ game-like 語言學習 App，著重臺灣高中學測英文複習。以 Tauri 2 
 
 GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 
-下載：[muslingo 0.1.0 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.1.0)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
+下載：[muslingo 0.1.0 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.1.0)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。目前版本 0.2.0，產物在 `dist/`，尚未發布 Release。
 
 ## 功能
 
 - 首頁：等級與 XP 進度條、連續天數 streak、寶石、今日目標、模式入口、成就牆與錯題本入口。
-- 學測題型練習（題目皆為原創，非歷屆試題原文，解析為繁體中文）：
+- 歷屆試題：112 至 114 學年度學測英文詞彙（各 10 題）、綜合測驗（各第 11 至 15 題）與文意選填（各第 21 至 30 題），可依年度與題型篩選，逐題作答附繁體中文解析，計入 XP、錯題本與間隔複習，並顯示出處。閱讀測驗與篇章結構不收錄長文原文，改提供大考中心官方試題 PDF 連結對照作答。
+- 紀錄備份：匯出／匯入 JSON（下載、複製貼上、檔案匯入），可備份或搬移學習紀錄；跨裝置自動同步的登入方案見 [docs/login-sync-proposal.md](docs/login-sync-proposal.md)（提案，尚未實作）。
+- 學測題型練習（以下題目皆為原創，非歷屆試題原文，解析為繁體中文）：
   - 單字挑戰：180 個核心單字，英選中、中選英、例句填空混合，含詞性與例句。
   - 綜合測驗（克漏字）：4 篇短文，每篇 5 格，涵蓋文法、詞彙搭配與轉折語。
   - 文意選填：3 篇短文，每篇從 10 個字庫選字填入 5 格。
@@ -25,10 +27,11 @@ GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 ## 專案結構
 
 - `src/index.html`：單檔前端（HTML、CSS、JS 與題庫全內嵌），同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），不使用 bundler。
-- `data/`：題庫來源檔（`vocab.js`、`clozeBank.js`、`readingStructure.js`），內容已組裝進 `src/index.html`；修改題庫後需重新組裝。
-- `src-tauri/`：Tauri 2 專案（版本 0.1.0，identifier `tw.havelight.muslingo`）。
+- `data/`：題庫來源檔（`vocab.js`、`clozeBank.js`、`readingStructure.js`、`pastExam.js`），內容已組裝進 `src/index.html`；修改題庫後需重新組裝。
+- `docs/login-sync-proposal.md`：登入與跨裝置同步方案提案。
+- `src-tauri/`：Tauri 2 專案（版本 0.2.0，identifier `tw.havelight.muslingo`）。
 - `test_data.mjs`：題庫資料完整性檢查（JS 語法、答案索引、選項數、空格標記等）。
-- `scripts/makeIcons.py`：以 PIL 產生 App 圖示。
+- `scripts/makeIcons.py`：以 Pillow 繪製 App 圖示（幾何 M 結合書頁意象，1024x1024），再以 `npx tauri icon src-tauri/icons/icon.png` 產生全套圖示。
 - `dist/`：最終產物。
 
 ## 建置
@@ -67,8 +70,8 @@ java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <產出的 apk 路徑>
 
 ## 最終產物（dist/）
 
-- `muslingo-0.1.0-arm64.apk`：Android arm64，已以 uber-apk-signer 以 debug 金鑰簽章，可直接側載；非正式發行簽章。
-- `muslingo_0.1.0_amd64.deb`：Ubuntu／Debian amd64 安裝包，`sudo apt install ./muslingo_0.1.0_amd64.deb`。
+- `muslingo-0.2.0-arm64.apk`：Android arm64，已以 uber-apk-signer 以 debug 金鑰簽章，可直接側載；非正式發行簽章。
+- `muslingo_0.2.0_amd64.deb`：Ubuntu／Debian amd64 安裝包，`sudo apt install ./muslingo_0.2.0_amd64.deb`。
 - `index.html`：Cloudflare Pages 單檔版。
 
 各產物的大小與 SHA-256 見 `HANDOFF.md`。

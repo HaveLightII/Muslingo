@@ -16,10 +16,10 @@ const dataPart = scriptText.split('const iconPaths')[0];
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  dataPart + '\nthis.__data = { vocabData, clozeData, bankData, readingData, structureData };',
+  dataPart + '\nthis.__data = { vocabData, clozeData, bankData, readingData, structureData, pastExamData };',
   sandbox
 );
-const { vocabData, clozeData, bankData, readingData, structureData } = sandbox.__data;
+const { vocabData, clozeData, bankData, readingData, structureData, pastExamData } = sandbox.__data;
 
 let failures = 0;
 function check(condition, message) {
@@ -83,6 +83,40 @@ structureData.forEach((item, i) => {
   check(!!item.explain, `structure[${i}] 缺解析`);
 });
 console.log(`篇章結構：${structureData.length} 組`);
+
+
+check(Array.isArray(pastExamData) && pastExamData.length >= 3, '歷屆試題年度少於 3');
+pastExamData.forEach((exam) => {
+  check(Number.isInteger(exam.year), '歷屆試題缺學年度');
+  check(typeof exam.sourceUrl === 'string' && exam.sourceUrl.startsWith('https://www.ceec.edu.tw/'),
+    `${exam.year} 官方試題連結不正確`);
+  check(exam.vocab.length === 10, `${exam.year} 詞彙題不是 10 題`);
+  exam.vocab.forEach((item, i) => {
+    check(item[0] === i + 1, `${exam.year} 詞彙第 ${i + 1} 題題號不正確`);
+    check(item[2].length === 4 && new Set(item[2]).size === 4, `${exam.year} 詞彙第 ${item[0]} 題選項不正確`);
+    check(Number.isInteger(item[3]) && item[3] >= 0 && item[3] < 4, `${exam.year} 詞彙第 ${item[0]} 題答案索引不合法`);
+    check(!!item[1] && !!item[4], `${exam.year} 詞彙第 ${item[0]} 題缺題幹或解析`);
+  });
+  check(exam.cloze.questions.length === 5, `${exam.year} 綜合測驗不是 5 題`);
+  exam.cloze.questions.forEach((item, i) => {
+    check(item[0] === 11 + i, `${exam.year} 綜合測驗題號不正確`);
+    check(exam.cloze.passage.includes('{{' + item[0] + '}}'), `${exam.year} 綜合測驗缺空格 {{${item[0]}}}`);
+    check(item[1].length === 4 && new Set(item[1]).size === 4, `${exam.year} 綜合測驗第 ${item[0]} 題選項不正確`);
+    check(Number.isInteger(item[2]) && item[2] >= 0 && item[2] < 4, `${exam.year} 綜合測驗第 ${item[0]} 題答案索引不合法`);
+    check(!!item[3], `${exam.year} 綜合測驗第 ${item[0]} 題缺解析`);
+  });
+  check(exam.bank.wordBank.length === 10, `${exam.year} 文意選填字庫不是 10 個`);
+  check(exam.bank.answers.length === 10 && new Set(exam.bank.answers).size === 10,
+    `${exam.year} 文意選填答案不是 10 個不重複索引`);
+  check(exam.bank.explains.length === 10, `${exam.year} 文意選填解析不是 10 則`);
+  exam.bank.answers.forEach((a, i) => {
+    const no = 21 + i;
+    check(exam.bank.passage.includes('{{' + no + '}}'), `${exam.year} 文意選填缺空格 {{${no}}}`);
+    check(a >= 0 && a < exam.bank.wordBank.length, `${exam.year} 文意選填第 ${no} 題答案索引超出字庫`);
+    check(!!exam.bank.explains[i], `${exam.year} 文意選填第 ${no} 題缺解析`);
+  });
+  console.log(`歷屆試題 ${exam.year}：詞彙 ${exam.vocab.length} 題、綜合測驗 ${exam.cloze.questions.length} 題、文意選填 ${exam.bank.answers.length} 題`);
+});
 
 if (failures > 0) {
   console.error(`共 ${failures} 項檢查失敗`);
