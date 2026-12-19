@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>muslingo 學測英文大冒險</title>
+<meta name="description" content="game-like 語言學習 App，著重臺灣高中學測英文複習：單字、克漏字、文意選填、閱讀、篇章結構、聽力與模擬測驗。">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef1f8; --text:#1c2333; --muted:#5b6579;
+  --border:#dde3ef; --accent:#4f46e5; --accent2:#06b6d4; --good:#16a34a; --bad:#dc2626;
+  --warn:#f59e0b; --gem:#0891b2; --shadow:0 6px 24px rgba(28,35,51,.10); --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{ --bg:#0f1320; --surface:#1a2033; --surface2:#232b45; --text:#eef1f8; --muted:#9aa6bf; --border:#2e3854; --shadow:0 6px 24px rgba(0,0,0,.45); }
+}
+:root[data-theme="dark"]{ --bg:#0f1320; --surface:#1a2033; --surface2:#232b45; --text:#eef1f8; --muted:#9aa6bf; --border:#2e3854; --shadow:0 6px 24px rgba(0,0,0,.45); }
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55;}
+button{font-family:inherit;cursor:pointer;}
+#app{max-width:760px;margin:0 auto;padding:0 14px calc(84px + env(safe-area-inset-bottom));}
+.topBar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 2px 8px;display:flex;align-items:center;gap:10px;}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:.4px;}
+.logoMark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;flex:none;}
+.logoMark svg{width:20px;height:20px;}
+.topStats{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.pill{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 11px;font-weight:700;font-size:14px;box-shadow:var(--shadow);}
+.pill svg{width:16px;height:16px;}
+.iconBtn{background:var(--surface);border:1px solid var(--border);border-radius:999px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--text);box-shadow:var(--shadow);}
+.iconBtn svg{width:18px;height:18px;}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow);margin:6px 0 14px;}
+.hero h1{margin:0 0 4px;font-size:22px;}
+.hero p{margin:0;opacity:.92;font-size:14px;}
+.levelRow{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.levelBadge{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:6px 12px;text-align:center;flex:none;}
+.levelBadge b{font-size:20px;display:block;line-height:1.1;}
+.levelBadge span{font-size:11px;opacity:.9;}
+.xpWrap{flex:1;}
+.xpLabel{display:flex;justify-content:space-between;font-size:12px;opacity:.95;margin-bottom:5px;}
+.bar{height:12px;background:rgba(255,255,255,.28);border-radius:999px;overflow:hidden;}
+.barFill{height:100%;background:#fde047;border-radius:999px;transition:width .6s ease;}
+.bar.light{background:var(--surface2);}
+.bar.light .barFill{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:430px){ .grid2{grid-template-columns:1fr 1fr;gap:9px;} }
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);}
+.sectionTitle{font-size:16px;font-weight:800;margin:18px 2px 10px;display:flex;align-items:center;gap:7px;}
+.sectionTitle svg{width:18px;height:18px;color:var(--accent);}
+.modeCard{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);color:var(--text);display:flex;flex-direction:column;gap:6px;transition:transform .12s ease,border-color .12s ease;width:100%;}
+.modeCard:active{transform:scale(.98);}
+.modeCard:hover{border-color:var(--accent);}
+.modeIcon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;}
+.modeIcon svg{width:22px;height:22px;}
+.modeCard b{font-size:16px;}
+.modeCard span{font-size:12.5px;color:var(--muted);}
+.modeCard .tag{align-self:flex-start;font-size:11px;font-weight:700;background:var(--surface2);border-radius:999px;padding:2px 9px;color:var(--muted);}
+.wideCard{grid-column:1/-1;flex-direction:row;align-items:center;gap:13px;}
+.wideCard .grow{flex:1;display:flex;flex-direction:column;gap:3px;}
+.goalRow{display:flex;align-items:center;gap:12px;}
+.goalRow .grow{flex:1;}
+.small{font-size:12.5px;color:var(--muted);}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--border);padding:8px 10px calc(8px + env(safe-area-inset-bottom));}
+.bottomNavInner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.navBtn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;padding:6px 0;border-radius:12px;}
+.navBtn svg{width:21px;height:21px;}
+.navBtn.active{color:var(--accent);background:var(--surface2);}
+.quizHead{display:flex;align-items:center;gap:10px;margin:8px 0 12px;}
+.hearts{display:flex;gap:3px;color:var(--bad);}
+.hearts svg{width:20px;height:20px;}
+.hearts .lost{color:var(--border);}
+.comboBadge{display:none;align-items:center;gap:4px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;}
+:root[data-theme="dark"] .comboBadge{background:#3a2410;color:#fdba74;border-color:#7c4a1e;}
+.comboBadge.on{display:flex;animation:pop .25s ease;}
+.comboBadge svg{width:15px;height:15px;}
+@keyframes pop{0%{transform:scale(.8);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
+.timer{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 12px;}
+.timer.low{color:var(--bad);border-color:var(--bad);}
+.qMeta{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.typeTag{background:var(--accent);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 11px;}
+.passage{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);font-size:16.5px;line-height:1.85;margin-bottom:12px;white-space:pre-wrap;}
+.passage .blank{display:inline-block;min-width:52px;text-align:center;border-bottom:2.5px solid var(--accent);color:var(--accent);font-weight:800;padding:0 4px;margin:0 2px;}
+.passage .blank.done{border-bottom-color:var(--good);color:var(--good);}
+.passage .blank.current{background:var(--surface2);border-radius:6px 6px 0 0;}
+.prompt{font-size:19px;font-weight:700;margin:6px 0 14px;line-height:1.6;}
+.prompt .bigWord{font-size:30px;font-weight:800;letter-spacing:.3px;}
+.prompt .pos{color:var(--muted);font-size:14px;font-weight:600;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.optBtn{text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:13px 15px;font-size:16px;color:var(--text);display:flex;gap:11px;align-items:center;transition:border-color .12s ease,background .12s ease;width:100%;}
+.optBtn .letter{flex:none;width:27px;height:27px;border-radius:9px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+.optBtn:hover{border-color:var(--accent);}
+.optBtn.selected{border-color:var(--accent);background:var(--surface2);}
+.optBtn.correct{border-color:var(--good);background:rgba(22,163,74,.12);}
+.optBtn.correct .letter{background:var(--good);color:#fff;}
+.optBtn.wrong{border-color:var(--bad);background:rgba(220,38,38,.10);}
+.optBtn.wrong .letter{background:var(--bad);color:#fff;}
+.optBtn:disabled{cursor:default;opacity:.92;}
+.chipBank{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 14px;}
+.chip{background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:8px 16px;font-size:15.5px;font-weight:600;color:var(--text);}
+.chip:hover{border-color:var(--accent);}
+.chip.used{opacity:.35;text-decoration:line-through;pointer-events:none;}
+.chip.correct{border-color:var(--good);background:rgba(22,163,74,.12);}
+.chip.wrong{border-color:var(--bad);background:rgba(220,38,38,.10);}
+.spellInput{width:100%;font-size:19px;padding:14px 16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);outline:none;}
+.spellInput:focus{border-color:var(--accent);}
+.speakBtn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;box-shadow:var(--shadow);}
+.speakBtn svg{width:20px;height:20px;}
+.feedback{margin-top:14px;border-radius:var(--radius);padding:15px 16px;display:none;}
+.feedback.show{display:block;animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.feedback.good{background:rgba(22,163,74,.13);border:1.5px solid var(--good);}
+.feedback.bad{background:rgba(220,38,38,.10);border:1.5px solid var(--bad);}
+.feedback h3{margin:0 0 5px;font-size:16px;}
+.feedback p{margin:0;font-size:14.5px;}
+.primaryBtn{display:block;width:100%;margin-top:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:14px;padding:15px;font-size:16.5px;font-weight:800;box-shadow:var(--shadow);}
+.primaryBtn:disabled{opacity:.45;cursor:default;}
+.ghostBtn{display:block;width:100%;margin-top:10px;background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:14px;padding:13px;font-size:15px;font-weight:700;}
+.resultHero{text-align:center;padding:26px 16px;}
+.resultHero .score{font-size:52px;font-weight:900;line-height:1.1;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;}
+.statBox{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;box-shadow:var(--shadow);}
+.statBox b{font-size:20px;display:block;}
+.statBox span{font-size:12px;color:var(--muted);}
+.typeRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:14.5px;}
+.typeRow:last-child{border-bottom:none;}
+.typeRow .grow{flex:1;}
+.typeRow .bar{width:110px;background:var(--surface2);height:9px;flex:none;}
+.typeRow .barFill{background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.reviewItem{border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:var(--surface);}
+.reviewItem .q{font-weight:700;margin-bottom:4px;}
+.reviewItem p{margin:3px 0;font-size:14px;}
+.okText{color:var(--good);font-weight:700;}
+.badText{color:var(--bad);font-weight:700;}
+.mapPath{position:relative;padding:10px 0 4px;}
+.mapNode{display:flex;align-items:center;gap:14px;margin:0 0 18px;position:relative;}
+.mapNode:nth-child(even){flex-direction:row-reverse;text-align:right;}
+.nodeDot{width:58px;height:58px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px;box-shadow:var(--shadow);border:3px solid var(--surface);}
+.nodeDot svg{width:24px;height:24px;}
+.nodeDot.locked{background:var(--surface2);color:var(--muted);border-color:var(--border);box-shadow:none;}
+.nodeInfo b{display:block;font-size:15.5px;}
+.nodeInfo span{font-size:12.5px;color:var(--muted);}
+.badgeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;}
+.badgeCard{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px 12px;text-align:center;box-shadow:var(--shadow);}
+.badgeCard .badgeIcon{width:50px;height:50px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#f59e0b,#f97316);}
+.badgeCard .badgeIcon svg{width:25px;height:25px;}
+.badgeCard.locked{opacity:.55;}
+.badgeCard.locked .badgeIcon{background:var(--surface2);color:var(--muted);}
+.badgeCard b{display:block;font-size:14.5px;}
+.badgeCard span{font-size:12px;color:var(--muted);}
+.wrongItem{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow);}
+.wrongItem .grow{flex:1;min-width:0;}
+.wrongItem b{font-size:15px;}
+.dueTag{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;}
+:root[data-theme="dark"] .dueTag{background:#3a2410;color:#fdba74;border-color:#7c4a1e;}
+.dueTag.later{background:var(--surface2);color:var(--muted);border-color:var(--border);}
+.emptyState{text-align:center;color:var(--muted);padding:38px 16px;}
+.emptyState svg{width:44px;height:44px;margin-bottom:8px;color:var(--border);}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:var(--text);color:var(--bg);border-radius:999px;padding:10px 20px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:all .3s ease;z-index:50;max-width:92vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%);}
+.hidden{display:none !important;}
+.orderPick{display:flex;flex-direction:column;gap:10px;}
+.orderBtn{text-align:left;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:13px 15px;font-size:15.5px;color:var(--text);display:flex;gap:11px;width:100%;line-height:1.65;}
+.orderBtn .seq{flex:none;width:27px;height:27px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+.orderBtn.picked{border-color:var(--accent);}
+.orderBtn.picked .seq{background:var(--accent);color:#fff;}
+.orderBtn.correct{border-color:var(--good);}
+.orderBtn.wrong{border-color:var(--bad);}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="bottomNav"><div class="bottomNavInner" id="bottomNav"></div></nav>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const vocabData = [
+["abandon","v.","放棄；拋棄","Do not abandon your plan halfway.","不要半途放棄你的計畫。"],
+["ability","n.","能力","She has the ability to solve difficult problems.","她有解決困難問題的能力。"],
+["abroad","adv.","在國外；到國外","My sister will study abroad next year.","我姊姊明年將到國外留學。"],
+["absent","adj.","缺席的；不在場的","Tom was absent from school yesterday.","湯姆昨天缺席沒有上學。"],
+["absorb","v.","吸收；使專心","Plants absorb water from the soil.","植物從土壤中吸收水分。"],
+["abstract","adj.","抽象的","Love is an abstract idea that is hard to define.","愛是一個難以定義的抽象概念。"],
+["absurd","adj.","荒謬的","It is absurd to believe that money can buy happiness.","相信金錢能買到幸福是荒謬的。"],
+["abuse","v.","濫用；虐待","We should not abuse our power.","我們不應該濫用權力。"],
+["academic","adj.","學術的；學業的","He won an academic award for his research.","他因研究而獲得學術獎項。"],
+["access","n.","接近；使用權；通道","Students have access to the school library.","學生可以使用學校圖書館。"],
+["accident","n.","意外；事故","The car accident happened on a rainy night.","這場車禍發生在一個雨夜。"],
+["accompany","v.","陪伴；伴隨","Please accompany me to the hospital.","請陪我去醫院。"],
+["accomplish","v.","完成；達成","You can accomplish your goal with hard work.","努力就能達成你的目標。"],
+["account","n.","帳戶；敘述","I opened a bank account last week.","我上週開了一個銀行帳戶。"],
+["accurate","adj.","準確的","Please give an accurate answer to the question.","請給這個問題一個準確的答案。"],
+["achieve","v.","達成；實現","She worked hard to achieve her dream.","她努力實現她的夢想。"],
+["acknowledge","v.","承認；確認收到","He refused to acknowledge his mistake.","他拒絕承認自己的錯誤。"],
+["acquire","v.","獲得；習得","Reading helps us acquire new knowledge.","閱讀幫助我們獲得新知識。"],
+["adapt","v.","適應；改編","Children adapt to new environments quickly.","兒童很快就能適應新環境。"],
+["adequate","adj.","足夠的；適當的","We need adequate sleep to stay healthy.","我們需要足夠的睡眠以保持健康。"],
+["adjust","v.","調整；適應","Please adjust the volume of the music.","請調整音樂的音量。"],
+["admire","v.","欽佩；欣賞","I admire her courage and honesty.","我欽佩她的勇氣與誠實。"],
+["admit","v.","承認；准許進入","He had to admit that he was wrong.","他不得不承認自己錯了。"],
+["adopt","v.","收養；採用","The school will adopt a new teaching method.","學校將採用新的教學方法。"],
+["advance","v.","前進；進步","Technology continues to advance rapidly.","科技持續快速進步。"],
+["advantage","n.","優勢；好處","Speaking English is a great advantage.","會說英文是一大優勢。"],
+["adventure","n.","冒險；奇遇","The trip to the mountains was an exciting adventure.","這趟山區之旅是一次刺激的冒險。"],
+["advertise","v.","宣傳；登廣告","Companies advertise their products online.","公司在網路上宣傳他們的產品。"],
+["affect","v.","影響","Lack of sleep can affect your health.","睡眠不足會影響你的健康。"],
+["afford","v.","負擔得起","We cannot afford a new car now.","我們現在買不起新車。"],
+["agency","n.","機構；代理處","She works for a travel agency.","她在一家旅行社工作。"],
+["agenda","n.","議程","The first item on the agenda is the budget.","議程的第一項是預算。"],
+["agriculture","n.","農業","Agriculture is important to the local economy.","農業對地方經濟很重要。"],
+["aid","n.","援助；幫助","The victims need financial aid.","受害者需要財務援助。"],
+["aim","n.","目標；目的","His aim is to become a doctor.","他的目標是成為醫生。"],
+["alarm","n.","警報；鬧鐘","I set an alarm for six in the morning.","我把鬧鐘設在早上六點。"],
+["allocate","v.","分配；撥給","We should allocate more time to reading.","我們應該分配更多時間閱讀。"],
+["allow","v.","允許","My parents allow me to stay up late on weekends.","我父母允許我在週末熬夜。"],
+["alternative","n.","替代方案；選擇","There is no alternative to hard work.","努力沒有替代方案。"],
+["altogether","adv.","總共；完全地","There are fifty students altogether in the class.","全班總共有五十名學生。"],
+["amount","n.","數量；金額","A large amount of money was spent on the project.","這個計畫花費了大筆金額。"],
+["analyze","v.","分析","We need to analyze the data carefully.","我們需要仔細分析這些資料。"],
+["ancient","adj.","古代的；古老的","We visited an ancient temple in Tainan.","我們參觀了臺南的一座古廟。"],
+["announce","v.","宣布","The school will announce the results tomorrow.","學校明天將宣布結果。"],
+["annual","adj.","每年的；年度的","The annual sports day will be held in May.","年度運動會將在五月舉行。"],
+["anticipate","v.","預期；期待","We anticipate a large crowd at the concert.","我們預期音樂會將有大批人潮。"],
+["anxiety","n.","焦慮；憂慮","Exams often cause anxiety among students.","考試常使學生感到焦慮。"],
+["apparent","adj.","明顯的；顯然的","It is apparent that he is tired.","很明顯他累了。"],
+["appeal","v.","呼籲；吸引","The charity will appeal to the public for donations.","慈善機構將呼籲大眾捐款。"],
+["appearance","n.","外表；出現","Do not judge people by their appearance.","不要以貌取人。"],
+["apply","v.","申請；應用","She decided to apply for the scholarship.","她決定申請獎學金。"],
+["appoint","v.","任命；指派","The principal will appoint a new teacher.","校長將任命一位新老師。"],
+["appreciate","v.","感激；欣賞","I really appreciate your help.","我真的很感激你的幫助。"],
+["approach","v.","接近；處理","As you approach the station, you will see a big sign.","當你接近車站時，你會看到一個大招牌。"],
+["appropriate","adj.","適當的","Please wear appropriate clothes for the interview.","請穿適當的衣服參加面試。"],
+["approve","v.","核准；贊成","The committee will approve the plan.","委員會將核准這項計畫。"],
+["architecture","n.","建築；建築學","Taipei 101 is famous for its modern architecture.","臺北一○一以其現代建築聞名。"],
+["argue","v.","爭論；主張","They often argue about politics.","他們常爭論政治。"],
+["arrange","v.","安排；整理","Please arrange the chairs in a circle.","請把椅子排成一個圓圈。"],
+["arrest","v.","逮捕","The police will arrest the thief.","警方將逮捕那名小偷。"],
+["arrival","n.","抵達；到達","We waited for the arrival of the train.","我們等待火車抵達。"],
+["aspect","n.","方面；面向","Health is an important aspect of life.","健康是生活的一個重要方面。"],
+["assess","v.","評估","Teachers assess students through tests and projects.","老師透過測驗與專題評估學生。"],
+["assign","v.","指派；分配","The teacher will assign homework today.","老師今天將指派回家作業。"],
+["assist","v.","協助；幫助","Volunteers assist elderly people in the community.","志工協助社區中的年長者。"],
+["associate","v.","聯想；交往","People often associate summer with ice cream.","人們常把夏天與冰淇淋聯想在一起。"],
+["assume","v.","假設；認為","Do not assume that everyone agrees with you.","不要假設每個人都同意你。"],
+["assure","v.","保證；使安心","I assure you that the plan will work.","我向你保證這項計畫會成功。"],
+["attach","v.","附上；貼上","Please attach your photo to the form.","請把你的照片附在表格上。"],
+["attempt","v.","嘗試；企圖","She will attempt to break the record.","她將嘗試打破紀錄。"],
+["attitude","n.","態度","A positive attitude helps you face challenges.","積極的態度幫助你面對挑戰。"],
+["attract","v.","吸引","Bright flowers attract bees.","鮮豔的花朵吸引蜜蜂。"],
+["audience","n.","觀眾；聽眾","The audience applauded at the end of the show.","表演結束時觀眾鼓掌。"],
+["author","n.","作者","The author of this novel is from Taiwan.","這本小說的作者來自臺灣。"],
+["automatic","adj.","自動的","The door is automatic, so you do not need to push it.","這扇門是自動的，所以你不必推它。"],
+["available","adj.","可取得的；有空的","This book is available in the library.","這本書可以在圖書館借到。"],
+["average","adj.","平均的；普通的","The average temperature in July is quite high.","七月的平均氣溫相當高。"],
+["avoid","v.","避免","You should avoid eating too much sugar.","你應該避免吃太多糖。"],
+["award","n.","獎；獎品","She received an award for her excellent performance.","她因優異表現獲得獎項。"],
+["aware","adj.","察覺的；知道的","Are you aware of the danger?","你察覺到危險了嗎？"],
+["awkward","adj.","尷尬的；笨拙的","There was an awkward silence after his joke.","他的笑話之後出現了尷尬的沉默。"],
+["balance","n.","平衡；餘額","It is important to keep a balance between work and rest.","在工作與休息之間保持平衡很重要。"],
+["barrier","n.","障礙；屏障","Language should not be a barrier to friendship.","語言不應該成為友誼的障礙。"],
+["basic","adj.","基本的","Everyone should learn basic computer skills.","每個人都應該學習基本的電腦技能。"],
+["basis","n.","基礎；根據","Trust is the basis of a good relationship.","信任是良好關係的基礎。"],
+["behalf","n.","代表；利益","I speak on behalf of my classmates.","我代表我的同學發言。"],
+["behavior","n.","行為；舉止","His behavior at school has improved a lot.","他在學校的行為進步很多。"],
+["belief","n.","信念；相信","Her belief in herself helped her succeed.","她對自己的信念幫助她成功。"],
+["belong","v.","屬於","This book does not belong to me.","這本書不屬於我。"],
+["benefit","n.","好處；利益","One benefit of exercise is a stronger heart.","運動的一個好處是心臟更強健。"],
+["besides","prep.","除了……之外（還）","Besides English, she also speaks Japanese.","除了英文之外，她還會說日文。"],
+["beyond","prep.","超越；在……之外","The village is beyond the river.","那個村莊在河的另一邊。"],
+["biological","adj.","生物的；生物學的","Plants and animals are part of the biological world.","植物與動物是生物世界的一部分。"],
+["blame","v.","責怪；歸咎","Do not blame others for your own mistakes.","不要把自己的錯誤怪到別人身上。"],
+["blanket","n.","毯子","She covered the baby with a warm blanket.","她用一條溫暖的毯子蓋住嬰兒。"],
+["blend","v.","混合；調和","Blend the flour and sugar together.","把麵粉和糖混合在一起。"],
+["bless","v.","祝福；保佑","May God bless you and your family.","願上帝祝福你和你的家人。"],
+["blind","adj.","失明的；盲目的","The blind man uses a cane to walk.","這位失明的男子用手杖走路。"],
+["block","v.","阻擋；封鎖","A fallen tree may block the road.","倒下的樹可能阻擋道路。"],
+["bold","adj.","大膽的；粗體的","It was a bold decision to start her own business.","創業是一個大膽的決定。"],
+["border","n.","邊界；邊緣","The river forms the border between the two countries.","這條河形成兩國之間的邊界。"],
+["bother","v.","打擾；使煩惱","Please do not bother me while I am studying.","我讀書時請不要打擾我。"],
+["bounce","v.","彈跳；反彈","The ball will bounce if you drop it.","如果你放開球，它會彈跳。"],
+["bound","adj.","必定的；受束縛的","You are bound to make mistakes when learning.","學習時你必定會犯錯。"],
+["brand","n.","品牌","This brand of shoes is very popular.","這個品牌的鞋子非常受歡迎。"],
+["brave","adj.","勇敢的","The brave firefighter saved the child.","勇敢的消防員救了那個孩子。"],
+["brief","adj.","簡短的","Please give a brief introduction of yourself.","請簡短介紹你自己。"],
+["brilliant","adj.","傑出的；明亮的","She came up with a brilliant idea.","她想到一個傑出的點子。"],
+["broadcast","v.","播送；廣播","The station will broadcast the game live.","電視臺將直播這場比賽。"],
+["budget","n.","預算","We need to plan our budget carefully.","我們需要仔細規劃預算。"],
+["burden","n.","負擔；重擔","Heavy taxes are a burden on poor families.","沉重的稅賦是貧困家庭的負擔。"],
+["capable","adj.","有能力的","She is capable of handling the task alone.","她有能力獨自處理這項任務。"],
+["capacity","n.","容量；能力","The hall has a capacity of five hundred people.","這個大廳可容納五百人。"],
+["capture","v.","捕捉；拍攝","The photographer tried to capture the sunset.","攝影師試圖拍下夕陽。"],
+["career","n.","職業；生涯","He chose teaching as his career.","他選擇教職作為他的職業。"],
+["casual","adj.","隨意的；休閒的","He wore casual clothes to the party.","他穿休閒服裝參加派對。"],
+["category","n.","類別；種類","Books in the library are sorted by category.","圖書館的書依類別分類。"],
+["celebrate","v.","慶祝","We celebrate the Lunar New Year with family.","我們與家人慶祝農曆新年。"],
+["challenge","n.","挑戰","Learning a new language is a challenge.","學習新語言是一項挑戰。"],
+["character","n.","性格；角色；字元","Honesty is an important part of his character.","誠實是他性格的重要部分。"],
+["charity","n.","慈善；慈善機構","She donates money to charity every month.","她每個月捐錢給慈善機構。"],
+["chase","v.","追逐；追求","The dog likes to chase cats.","這隻狗喜歡追逐貓。"],
+["cheat","v.","作弊；欺騙","Students should not cheat on exams.","學生不應該在考試時作弊。"],
+["chemical","adj.","化學的","This factory produces chemical waste.","這家工廠產生化學廢棄物。"],
+["circumstance","n.","情況；環境","Under no circumstance should you give up.","在任何情況下你都不應該放棄。"],
+["citizen","n.","公民；市民","Every citizen has the right to vote.","每位公民都有投票權。"],
+["civil","adj.","公民的；文明的","Civil rights are protected by law.","公民權利受法律保障。"],
+["claim","v.","聲稱；主張","He will claim that he is innocent, but the evidence says otherwise.","他將聲稱自己無辜，但證據並非如此。"],
+["clarify","v.","澄清；說明","Please clarify your question.","請澄清你的問題。"],
+["classify","v.","分類","Scientists classify animals into different groups.","科學家把動物分成不同的類群。"],
+["climate","n.","氣候","Taiwan has a warm and humid climate.","臺灣的氣候溫暖潮濕。"],
+["collapse","v.","倒塌；崩潰","The old bridge might collapse in an earthquake.","這座舊橋在地震中可能會倒塌。"],
+["colleague","n.","同事","My colleague helped me finish the report.","我的同事幫助我完成報告。"],
+["combine","v.","結合；合併","Combine exercise with a healthy diet.","把運動與健康飲食結合起來。"],
+["comfort","n.","舒適；安慰","She found comfort in her friend's words.","她從朋友的話中得到安慰。"],
+["command","v.","命令；指揮","The officer will command the soldiers to move.","軍官將命令士兵移動。"],
+["comment","n.","評論；意見","Please leave a comment below the video.","請在影片下方留言評論。"],
+["commercial","adj.","商業的","This is a commercial area with many shops.","這是商店林立的商業區。"],
+["commit","v.","犯（罪）；致力於","We must commit ourselves to protecting the environment.","我們必須致力於保護環境。"],
+["committee","n.","委員會","The committee will meet next Monday.","委員會將於下週一開會。"],
+["communicate","v.","溝通；傳達","We communicate with friends through messages.","我們透過訊息與朋友溝通。"],
+["community","n.","社區；社群","Volunteers serve the local community.","志工為地方社區服務。"],
+["compare","v.","比較","Compare the two prices before you buy.","購買前先比較這兩個價格。"],
+["compete","v.","競爭；比賽","Athletes compete for the gold medal.","運動員爭奪金牌。"],
+["complain","v.","抱怨；投訴","Customers often complain about slow service.","顧客常抱怨服務緩慢。"],
+["complete","v.","完成","Please complete the form before Friday.","請在星期五前完成表格。"],
+["complex","adj.","複雜的","This is a complex problem with no easy answer.","這是一個沒有簡單答案的複雜問題。"],
+["component","n.","成分；零件","Trust is a key component of teamwork.","信任是團隊合作的關鍵成分。"],
+["compose","v.","組成；創作","Ten students compose our study group.","十名學生組成我們的讀書小組。"],
+["concentrate","v.","專心；集中","Please concentrate on your homework.","請專心做你的回家作業。"],
+["concept","n.","概念","The concept of time is difficult to explain.","時間的概念很難解釋。"],
+["concern","n.","關切；擔憂","Safety is our main concern.","安全是我們主要的關切。"],
+["conclude","v.","總結；得出結論","We can conclude that practice makes perfect.","我們可以得出結論：熟能生巧。"],
+["condition","n.","狀況；條件","The patient is in good condition now.","病患目前狀況良好。"],
+["conduct","v.","進行；指揮","Scientists conduct experiments in the laboratory.","科學家在實驗室進行實驗。"],
+["conference","n.","會議；研討會","She attended an international conference in Tokyo.","她在東京參加了一場國際會議。"],
+["confidence","n.","信心；自信","Practice gives you confidence in speaking English.","練習能讓你對說英文有信心。"],
+["confirm","v.","確認；證實","Please confirm your reservation by email.","請以電子郵件確認你的預訂。"],
+["conflict","n.","衝突；矛盾","There is a conflict between the two groups.","這兩個團體之間有衝突。"],
+["confuse","v.","使困惑；混淆","Do not confuse the two similar words.","不要混淆這兩個相似的單字。"],
+["connect","v.","連接；聯繫","This road will connect the two towns.","這條路將連接這兩個城鎮。"],
+["conscious","adj.","有意識的；察覺的","He was conscious after the accident.","事故後他仍有意識。"],
+["consequence","n.","後果；結果","Every action has a consequence.","每個行為都有後果。"],
+["conserve","v.","保存；節約","We should conserve water and energy.","我們應該節約用水與能源。"],
+["consider","v.","考慮；認為","Please consider my suggestion carefully.","請仔細考慮我的建議。"],
+["consist","v.","由……組成","The team will consist of ten members.","這個團隊將由十名成員組成。"],
+["constant","adj.","持續的；不變的","Constant practice improves your skills.","持續練習能提升你的技能。"],
+["construct","v.","建造；構成","Workers will construct a new bridge here.","工人將在這裡建造一座新橋。"],
+["consult","v.","諮詢；請教","You should consult a doctor if you feel ill.","如果你感到不適，應該諮詢醫生。"],
+["consume","v.","消耗；食用","Cars consume a lot of fuel.","汽車消耗大量燃料。"],
+["contact","n.","聯絡；接觸","Please keep in contact with your family.","請與家人保持聯絡。"],
+["contain","v.","包含；容納","This box may contain fragile items.","這個箱子可能裝有易碎物品。"],
+["contemporary","adj.","當代的；同時代的","She enjoys contemporary art and music.","她喜歡當代藝術與音樂。"],
+["content","n.","內容；目錄","The content of the book is very interesting.","這本書的內容非常有趣。"],
+["contest","n.","比賽；競賽","He won first prize in the speech contest.","他在演講比賽中獲得第一名。"],
+["context","n.","上下文；背景","You can guess the meaning from the context.","你可以從上下文猜測意思。"],
+["contribute","v.","貢獻；促成","Everyone can contribute to society.","每個人都能為社會貢獻。"],
+["convenient","adj.","方便的","It is convenient to take the MRT in Taipei.","在臺北搭捷運很方便。"],
+["conventional","adj.","傳統的；慣例的","He prefers conventional methods of teaching.","他偏好傳統的教學方法。"],
+["convince","v.","說服；使信服","I tried to convince him to join us.","我試著說服他加入我們。"]
+];
+
+const clozeData = [
+{
+title:"夜市的減塑行動",
+passage:"Every weekend, thousands of visitors crowd into Taiwan's night markets, where the smell of grilled corn and fried chicken fills the air. For years, most food {{1}} in single-use plastic bags, and customers rarely questioned the habit. Recently, however, a growing number of vendors have begun to offer reusable containers. One stall owner, {{2}} family has sold stinky tofu for three generations, says the change was difficult at first. 'If we had not explained our reasons clearly, many regulars {{3}},' she admits. To encourage customers, the stall gives a small discount to anyone {{4}} brings their own box. {{5}}, the amount of plastic waste from the market has fallen by nearly a third in six months, showing that small habits can lead to meaningful change.",
+questions:[
+{options:["was served","served","has serve","serving"], answer:0, explain:"考被動語態與過去時態。主詞 most food 是「被盛裝、被供應」的對象，須用被動式；句首 For years 搭配後文過去習慣，且與 rarely questioned 的過去時態一致，故用 was served。served 為主動式，食物不能自己供應自己；has serve 文法錯誤，has 後須接過去分詞；serving 為現在分詞，無法單獨作主要動詞。"},
+{options:["who","whose","which","what"], answer:1, explain:"考關係代名詞 whose 表所有格。空格後是名詞 family，意為「她的家人」，須用 whose 連接先行詞 owner 與 family。who 後須接動詞作主詞，不能直接接名詞；which 指物且不能表所有；what 不能引導關係子句修飾先行詞。"},
+{options:["will leave","leave","would have left","had left"], answer:2, explain:"考與過去事實相反的假設語氣。條件句 If we had not explained 為過去完成式，表示與過去事實相反，主要子句須用 would have 加過去分詞，故選 would have left。will leave 與 leave 屬現在或未來，與過去假設不合；had left 是過去完成式，不能作此句型的結果子句。"},
+{options:["which","whom","whose","who"], answer:3, explain:"考關係代名詞作主詞。先行詞 anyone 指人，空格後動詞 brings 缺主詞，須用主格 who。which 指物；whom 為受格，不能作 brings 的主詞；whose 表所有，後須接名詞。"},
+{options:["As a result","In contrast","For example","Otherwise"], answer:0, explain:"考轉折與因果連接語。前文說明給折扣鼓勵自備容器，後文是塑膠垃圾減少的結果，故用 As a result（因此、結果）。In contrast 表對比，兩句並非相反；For example 表舉例，後文不是例子；Otherwise 表否則，語意不合。"}
+]
+},
+{
+title:"睡眠與記憶",
+passage:"Many students believe that staying up late before an exam helps them remember more. Research, however, suggests the opposite. While we sleep, the brain sorts through the information {{1}} during the day and stores the most important parts as long-term memories. Students who sleep for at least seven hours tend to perform better than {{2}} who rely on coffee to stay awake. In one experiment, two groups studied the same word list; the group that took a short nap afterward remembered far more words the next day. {{3}} the benefits are clear, schools rarely start later, partly because bus schedules are hard to change. Some doctors warn that teenagers {{4}} to feel sleepy later at night than adults do, so an early start conflicts with their body clocks. If schools took this fact into account, students {{5}} both healthier and more alert in class.",
+questions:[
+{options:["learning","learned","learn","learns"], answer:1, explain:"考過去分詞作後位修飾。information 與 learn 之間是被動關係，意為「白天所學到的資訊」，相當於 information that was learned，簡化後用過去分詞 learned。learning 為主動進行，資訊不能主動學習；learn 與 learns 為動詞原形或第三人稱單數，不能直接修飾名詞。"},
+{options:["that","these","those","them"], answer:2, explain:"考指示代名詞 those 指代前面提到的同類人。than 後要與 Students 比較，且後接關係子句 who rely on coffee，須用 those who 表示「那些靠咖啡提神的人」。that 為單數，與複數 students 不合；these 指近處且通常不接 who 引導的限定用法於此比較結構；them 為受格，不能作 who 子句的先行詞主體。"},
+{options:["Although","Because","Unless","So that"], answer:0, explain:"考讓步連接詞。前句說好處很明顯，後句說學校卻很少延後上學，兩者形成讓步對比，須用 Although（雖然）。Because 表原因，會使語意變成因好處明顯所以不延後，不合邏輯；Unless 表除非；So that 表目的，皆不合。"},
+{options:["tended","tend","will have tended","had tended"], answer:1, explain:"考時態與主詞動詞一致。主詞 teenagers 為複數，句子陳述一般生理事實，須用現在式原形 tend（傾向於）。tended 與 had tended 為過去式，與一般事實陳述不合；will have tended 為未來完成式，語意與時間皆不合。"},
+{options:["are","were","will be","would be"], answer:3, explain:"考與現在事實相反的假設語氣。If 子句用過去式 took，表示假設學校現在把此事納入考量，主要子句須用 would 加原形動詞，故選 would be。are 與 will be 用於真實條件，與 took 的假設語氣不合；were 不能在此作主要子句的假設結果。"}
+]
+},
+{
+title:"守護臺灣黑熊",
+passage:"Deep in the mountains of central Taiwan lives the Formosan black bear, a shy animal {{1}} by the white V-shaped mark on its chest. Once hunted for its fur, the bear is now protected by law, yet it still faces serious threats. Roads and farms have cut its habitat into smaller pieces, {{2}} it harder for bears to find food and mates. Conservation groups have set up cameras in the forest; the images collected so far {{3}} that fewer than a thousand bears may remain in the wild. {{4}} the law has been in place for decades, illegal traps are still found in some areas. To reduce conflict, some villages have begun storing food in metal boxes that bears cannot open. Experts stress that education matters most: if people understand why bears enter villages, they are less likely to harm them. Protecting the bear, they argue, means protecting the whole forest {{5}} it depends.",
+questions:[
+{options:["recognizing","recognizes","recognized","recognize"], answer:2, explain:"考過去分詞後位修飾與被動關係。animal 是「被辨認」的對象，recognized by the white mark 意為「可藉胸前白紋辨認的」，相當於 that is recognized。recognizing 為主動；recognizes 與 recognize 為限定動詞，不能直接接在名詞後作修飾。"},
+{options:["made","making","make","makes"], answer:1, explain:"考現在分詞表結果。逗號後分詞片語說明前句造成的結果：棲地被切割，使得覓食更困難，主詞為前句整體事件，須用現在分詞 making。made 為過去式或過去分詞，無法在此表主動結果；make 與 makes 為限定動詞，會使句子出現兩個主要動詞而無連接詞。"},
+{options:["suggests","suggesting","suggestion","suggest"], answer:3, explain:"考主詞動詞一致。主詞 the images 為複數，動詞須用原形 suggest（顯示、暗示）。suggests 為第三人稱單數，與複數主詞不合；suggesting 為分詞，不能作主要動詞；suggestion 為名詞，句子將缺少動詞。"},
+{options:["Because","Although","Unless","So that"], answer:1, explain:"考讓步連接詞。法律已施行數十年，但仍發現非法陷阱，前後形成讓步對比，須用 Although（雖然）。Because 表原因，邏輯相反；Unless 表除非；So that 表目的，皆與句意不合。"},
+{options:["where","that","on which","which"], answer:2, explain:"考介系詞加關係代名詞。depend 須與介系詞 on 搭配，depend on the forest，將 on 提前至關係代名詞 which 之前，形成 on which it depends。where 表地點副詞，不能作 depend 的受詞；that 前不可加介系詞且此處缺少 on；單用 which 則 depend 後缺介系詞，文法不完整。"}
+]
+},
+{
+title:"智慧農業面對乾旱",
+passage:"As summers grow hotter, farmers in southern Taiwan are turning to technology to save water. Sensors buried in the soil measure how dry it is and send the data to a phone app. Instead of watering on a fixed schedule, farmers now water only {{1}} the soil truly needs it. One rice farmer says he has cut his water use by forty percent since he {{2}} using the system last year. The sensors, however, are not cheap, and older farmers sometimes find the app difficult {{3}}. Local cooperatives have therefore started lending equipment and offering free training. {{4}} the cost, many farmers say the investment is worthwhile because it also raises their income. Experts believe that if such tools become more affordable, they {{5}} a key role in helping agriculture adapt to climate change.",
+questions:[
+{options:["when","where","which","what"], answer:0, explain:"考時間副詞子句。句意為農民只在土壤真正需要時才澆水，空格引導時間子句，須用 when。where 引導地點子句；which 與 what 為關係代名詞，後面子句 the soil truly needs it 結構完整，無缺受詞或主詞，故不合。"},
+{options:["begins","begin","began","beginning"], answer:2, explain:"考 since 引導的時間子句與過去時態。since 後接過去的時間點事件，且句末有 last year，須用過去式 began。begins 與 begin 為現在式，與 last year 矛盾；beginning 為分詞，不能作子句的主要動詞。"},
+{options:["use","to use","used","uses"], answer:1, explain:"考 find 加受詞加形容詞加不定詞的句型。find the app difficult to use 意為覺得這個應用程式難以使用，不定詞 to use 補充說明 difficult 的內容。use 原形不能直接接在形容詞後；used 與 uses 為限定動詞形式，文法不合。"},
+{options:["Despite","Although","Unless","Because"], answer:0, explain:"考介系詞 Despite 後接名詞片語。空格後是名詞片語 the cost，句意為儘管成本高，投資仍值得，須用 Despite。Although、Unless、Because 皆為連接詞，後須接完整子句，不能直接接名詞片語。"},
+{options:["played","would have played","will play","plays"], answer:2, explain:"考第一類條件句表未來可能。If 子句用現在式 become，表示未來可能發生的情況，主要子句須用 will 加原形動詞，故選 will play。played 為過去式；would have played 用於與過去相反的假設；plays 為現在式，不能表達此條件下的未來結果。"}
+]
+}
+];
+
+const bankData = [
+{
+title:"社區圖書館的新角色",
+passage:"Libraries are no longer places where people only borrow books in silence. In many Taiwanese towns, the local library has become a lively center where children attend storytelling sessions and older residents learn to use smartphones. Some libraries even lend tools, board games, and seeds for home gardens. Librarians say their goal is to make knowledge {{1}} to everyone, not just to students preparing for exams. During the summer, air-conditioned reading rooms offer a cool {{2}} for people who cannot afford to run air conditioners all day at home. Workshops on writing resumes help young job seekers feel more {{3}} about interviews. By listening carefully to what residents actually need, libraries remain {{4}} in a digital age when information is everywhere online. Their success shows that a public space can {{5}} a whole community together.",
+wordBank:["refuge","expensive","accessible","bring","silent","confident","borrow","relevant","forget","announce"],
+answers:[2,0,5,7,3],
+explain:"第 1 格 make knowledge accessible to everyone 意為讓所有人都能取得知識，accessible 為形容詞，符合 make 加受詞加形容詞的結構。第 2 格 offer a cool refuge 意為提供涼爽的避暑處，refuge 為名詞，指避難或休息之處。第 3 格 feel more confident about interviews 意為對面試更有信心，confident 為形容詞，搭配介系詞 about。第 4 格 remain relevant 意為依然具有重要性與關聯性，relevant 為形容詞，說明圖書館在數位時代仍不可或缺。第 5 格 bring a whole community together 為固定片語，意為把整個社區凝聚在一起，bring 為動詞原形，接在助動詞 can 之後。其餘干擾項 expensive、silent、borrow、forget、announce 詞性或語意皆無法填入各格。"
+},
+{
+title:"城市裡的綠色走廊",
+passage:"When a city plants trees along its streets, the benefits go far beyond beauty. Leaves provide shade that lowers the temperature of sidewalks, making walking more {{1}} on hot afternoons. Trees also {{2}} carbon dioxide and release oxygen, which helps clean the air. In neighborhoods with more greenery, residents tend to exercise outdoors more often and report lower levels of {{3}}. Birds and insects find food and shelter in the branches, so even a small park can support surprising {{4}} of wildlife. Planting trees, however, is not enough by itself; young trees need regular watering and protection until their roots grow {{5}} enough to survive on their own.",
+wordBank:["absorb","stress","comfortable","shallow","diversity","pollute","deep","noisy","increase","concrete"],
+answers:[2,0,1,4,6],
+explain:"第 1 格 making walking more comfortable 意為使步行更舒適，comfortable 為形容詞，與 more 構成比較級。第 2 格 trees absorb carbon dioxide 意為樹木吸收二氧化碳，absorb 為動詞，與後文 release oxygen 形成對照。第 3 格 lower levels of stress 意為較低的壓力程度，stress 為名詞，符合 levels of 加名詞的結構。第 4 格 surprising diversity of wildlife 意為令人驚訝的野生動物多樣性，diversity 為名詞，搭配 of wildlife。第 5 格 roots grow deep enough 意為根長得夠深，deep 為副詞性用法修飾 grow，後接 enough 加不定詞。其餘干擾項 shallow、pollute、noisy、increase、concrete 語意或詞性不合。"
+},
+{
+title:"從錯誤中學語言",
+passage:"Many learners of English are afraid of making mistakes, so they stay silent even when they know the answer. Yet mistakes are a natural and necessary part of learning. When a teacher gently {{1}} an error, the learner notices the gap between what they said and what they meant to say. Over time, this process builds both accuracy and confidence. Learners who speak regularly, even imperfectly, usually make faster {{2}} than those who wait until every sentence is perfect. Recording yourself and listening later can also reveal habits you were not {{3}} of. The key is to treat each mistake not as a failure but as useful {{4}} that shows exactly what to practice next. With patience and regular practice, speaking a new language gradually becomes less frightening and far more {{5}}.",
+wordBank:["progress","aware","punishes","enjoyable","corrects","feedback","silent","perfect","forget","afraid"],
+answers:[4,0,1,5,3],
+explain:"第 1 格 a teacher gently corrects an error 意為老師溫和地糾正錯誤，corrects 為第三人稱單數動詞，與主詞 teacher 一致。第 2 格 make faster progress 為固定搭配，意為進步更快，progress 為不可數名詞。第 3 格 be aware of 意為察覺、意識到，aware 為形容詞，固定搭配介系詞 of。第 4 格 useful feedback 意為有用的回饋，feedback 為名詞，說明錯誤能指出下一個練習重點。第 5 格 far more enjoyable 意為愉快得多，enjoyable 為形容詞，與前文 less frightening 形成對比。其餘干擾項 punishes、silent、perfect、forget、afraid 詞性或語意皆不合。"
+}
+];
+
+const readingData = [
+{
+title: "The Tiny Survivors: Tardigrades",
+passage: "Tardigrades, often called water bears, are microscopic animals found in moss, soil, and even deep ocean sediments. Most are less than one millimeter long, yet they are famous for surviving conditions that would kill almost every other animal. In laboratory experiments, tardigrades have endured extreme cold, intense heat, high pressure, and even the vacuum of space.\n\nTheir secret lies in a state called cryptobiosis. When water disappears from their environment, many tardigrades pull in their legs, expel most of the water from their bodies, and become dormant. In this dried state, their metabolism slows almost to a stop. Special proteins inside their cells help protect their DNA and cell structures from damage. When water returns, sometimes after years, the animals can revive within hours and begin moving and feeding again.\n\nScientists study tardigrades not merely out of curiosity. Understanding how their proteins shield cells could lead to better ways of preserving vaccines, seeds, and even human tissues without constant refrigeration. Such technology would be especially valuable in remote areas where electricity is unreliable. Although tardigrades will never be household pets, these tiny survivors may teach us how to protect life under the harshest conditions.",
+questions: [
+{question: "What is the main idea of the passage?", options: ["Tardigrades are popular pets because they are easy to keep.", "Tardigrades survive extreme conditions through a dormant state that may inspire useful technology.", "Scientists have discovered tardigrades only in deep ocean sediments.", "Vaccines no longer need refrigeration thanks to tardigrades."], answer: 1, explain: "全文先介紹水熊蟲能耐受極端環境，再說明其休眠機制，最後指出研究價值，故主旨為選項 B。"},
+{question: "According to the passage, what happens when tardigrades enter cryptobiosis?", options: ["They grow larger and move faster.", "They produce more water inside their bodies.", "They lose most of their body water and their metabolism nearly stops.", "They immediately reproduce in large numbers."], answer: 2, explain: "第二段指出牠們排出體內大部分水分並進入休眠，新陳代謝幾乎停止，故選 C。"},
+{question: "It can be inferred from the passage that tardigrade research could help people in remote areas because ____.", options: ["tardigrades can carry vaccines over long distances", "preserving medicine without constant refrigeration would be useful where electricity is unreliable", "remote areas have more moss than cities", "tardigrades can generate electricity for hospitals"], answer: 1, explain: "末段提到無須持續冷藏保存疫苗等，對電力不穩定的偏遠地區特別有價值，故選 B。"},
+{question: "The word \"dormant\" in the passage is closest in meaning to ____.", options: ["inactive", "dangerous", "colorful", "hungry"], answer: 0, explain: "dormant 指休眠、不活動的狀態，與 inactive 意思最接近。"}
+]
+},
+{
+title: "City Trees as Natural Air Conditioners",
+passage: "On a hot summer afternoon, the difference between a shaded street and a bare concrete road can be surprising. Studies in many cities show that neighborhoods with dense tree canopy are often several degrees cooler than nearby areas with few trees. Trees cool their surroundings in two main ways. First, their leaves block sunlight from heating pavements and buildings. Second, trees release water vapor through tiny openings in their leaves, a process that absorbs heat from the air, much like sweating cools human skin.\n\nThe benefits go beyond temperature. Tree roots help rainwater soak into the ground instead of rushing into drains, which can reduce flooding during heavy storms. Leaves also trap some dust and air pollutants, and green streets encourage people to walk rather than drive short distances. For these reasons, many city governments now treat urban forests as essential infrastructure, not merely decoration.\n\nPlanting trees, however, is not enough by itself. Young trees need water, space for their roots, and protection from damage. Choosing species suited to the local climate is also important, since a tree that requires constant watering may not survive a drought. With careful planning and maintenance, city trees can serve as quiet, long-lasting air conditioners that also make neighborhoods healthier and more pleasant.",
+questions: [
+{question: "What is the passage mainly about?", options: ["Why concrete roads are better than shaded streets", "How city trees cool neighborhoods and provide other benefits", "How to build drains that prevent all flooding", "Why people should stop walking in summer"], answer: 1, explain: "全文說明都市樹木降溫的原理、其他益處與種植維護要點，故選 B。"},
+{question: "According to the passage, trees cool the air partly by ____.", options: ["releasing water vapor from their leaves", "producing cold wind at night", "absorbing sunlight and turning it into ice", "blocking rain from reaching the ground"], answer: 0, explain: "第一段指出樹葉釋放水氣並吸收空氣中的熱，故選 A。"},
+{question: "Which of the following can be inferred about planting city trees?", options: ["Any tree species will thrive in any climate.", "Maintenance after planting is unnecessary.", "Success depends on planning, suitable species, and ongoing care.", "Trees should be planted only as decoration."], answer: 2, explain: "末段強調澆水、根部空間、保護與選擇適合當地氣候的樹種，故選 C。"},
+{question: "The word \"canopy\" in the passage is closest in meaning to ____.", options: ["the roots under the ground", "the layer of branches and leaves at the top of trees", "a type of concrete pavement", "a machine that cleans the air"], answer: 1, explain: "canopy 指樹冠，即樹木上方枝葉形成的覆蓋層，故選 B。"}
+]
+},
+{
+title: "Keeping Stories Alive",
+passage: "Long before books were common, communities preserved their history through storytelling. Elders told tales about ancestors, natural disasters, and moral lessons, and younger listeners memorized them by hearing them again and again. These stories were not simply entertainment. They taught children how to behave, explained the origins of customs, and strengthened the bond between generations.\n\nToday, many oral traditions are at risk. As younger people move to cities for work and education, they may spend less time with older relatives who know the stories in their original languages. When a language falls out of daily use, unique expressions, humor, and ways of seeing the world can disappear with it. Recording a story on a phone is helpful, but a recording alone cannot fully replace the experience of listening, asking questions, and retelling.\n\nSome communities are finding creative ways to keep storytelling alive. Schools invite elders to share tales in class, and students turn them into plays, comics, or short videos in both the local language and the national language. Others hold storytelling festivals where families gather in the evening, just as they once did around a fire. These efforts show that tradition does not have to remain frozen in the past; it can grow and adapt while still carrying the voices of earlier generations.",
+questions: [
+{question: "What is the main idea of the passage?", options: ["Books have made storytelling completely useless.", "Oral storytelling preserves culture, and communities are finding new ways to keep it alive.", "Young people should never move to cities.", "Recording stories on phones is the only way to save languages."], answer: 1, explain: "全文談口述故事的文化功能、面臨的危機，以及社區保存的新方法，故選 B。"},
+{question: "According to the passage, traditional stories served all of the following purposes EXCEPT ____.", options: ["teaching children how to behave", "explaining the origins of customs", "strengthening bonds between generations", "advertising products to visitors"], answer: 3, explain: "第一段列出教導行為、解釋習俗來源、凝聚世代情感，未提廣告，故選 D。"},
+{question: "It can be inferred that the author believes recordings alone are not enough because ____.", options: ["phones cannot record sound clearly", "storytelling also involves interaction and retelling", "elders refuse to be recorded", "stories should never be shared with students"], answer: 1, explain: "第二段指出錄音無法取代聆聽、提問與重述的經驗，故選 B。"},
+{question: "The word \"preserve\" in the passage is closest in meaning to ____.", options: ["protect and keep", "forget quickly", "sell for money", "translate incorrectly"], answer: 0, explain: "preserve 指保存、維護，與 protect and keep 意思最接近。"}
+]
+},
+{
+title: "Do Digital Maps Make Us Worse at Finding Our Way?",
+passage: "For many people, getting lost has become a rare experience. With a phone in hand, we can follow a blue dot on a digital map and receive turn-by-turn directions to almost anywhere. This convenience saves time and reduces stress, especially in unfamiliar cities. Yet some researchers worry that relying too heavily on navigation apps may weaken our own sense of direction.\n\nWhen we navigate by ourselves, we pay attention to landmarks, street names, and the relative positions of places. Over time, the brain builds a mental map that helps us find shortcuts and recover when we take a wrong turn. By contrast, following spoken instructions step by step requires little attention to the surroundings. In several experiments, people who used GPS guidance remembered routes less accurately than those who navigated with a paper map or by memory.\n\nThis does not mean we should abandon digital maps. Instead, we can use them more actively. Before a trip, we might study the overall route and note major landmarks. While walking, we can occasionally look up, predict the next turn, and check whether our guess was correct. Such small habits keep our spatial skills engaged. Technology is most helpful, after all, when it supports our abilities rather than replacing them entirely.",
+questions: [
+{question: "What is the passage mainly about?", options: ["Why paper maps should be banned in cities", "How digital maps are convenient but may weaken our sense of direction if overused", "How to design a navigation app", "Why getting lost is always beneficial"], answer: 1, explain: "全文先肯定數位地圖的便利，再討論過度依賴的影響與積極使用的方法，故選 B。"},
+{question: "According to the passage, people who navigated with GPS guidance in experiments ____.", options: ["remembered routes less accurately", "walked much faster than everyone else", "paid more attention to landmarks", "never reached their destinations"], answer: 0, explain: "第二段指出使用 GPS 指引者對路線的記憶較不準確，故選 A。"},
+{question: "Which of the following would the author most likely recommend?", options: ["Never using a phone while traveling", "Following instructions without looking at the surroundings", "Studying the route and noticing landmarks while using a digital map", "Asking strangers for directions at every corner"], answer: 2, explain: "末段建議事先研究路線、注意地標並預測轉彎，積極使用地圖，故選 C。"},
+{question: "The word \"spatial\" in the passage is closest in meaning to ____.", options: ["related to space and position", "related to music", "extremely expensive", "happening at night"], answer: 0, explain: "spatial 指與空間、位置有關的，故選 A。"}
+]
+}
+];
+
+const structureData = [
+{
+title: "從種子到餐桌：校園菜園的誕生",
+intro: "Our school decided to turn an empty corner of the campus into a vegetable garden.",
+paragraphs: [
+"First, students cleared away stones and weeds, and teachers helped them test the soil to make sure it was suitable for planting. They also built low wooden beds so that the vegetables would have enough room to grow.",
+"Next, each class chose a different crop, such as tomatoes, lettuce, or sweet potatoes. After sowing the seeds, students took turns watering them every morning and recording how tall the plants grew each week.",
+"As the weeks passed, however, insects began to damage some of the leaves. Instead of using strong chemicals, the students placed nets over the beds and invited ladybugs, which naturally feed on many garden pests.",
+"Finally, when the vegetables were ready, the school held a harvest lunch in the cafeteria. Eating food they had grown themselves taught the students that a meal begins long before it reaches the table."
+],
+explain: "正確順序依時間與流程銜接：First 清理與整地，Next 播種與照顧，As the weeks passed, however 出現蟲害並處理，Finally 收成。轉折語 however 與時間副詞是主要線索。"
+},
+{
+title: "自行車的演變",
+intro: "The bicycle we ride today is the result of more than two hundred years of gradual change.",
+paragraphs: [
+"Early bicycles in the nineteenth century were made of wood and had no pedals, so riders pushed themselves along with their feet. These machines were heavy and uncomfortable, but they proved that a person could balance on two wheels.",
+"Later, inventors added pedals and made the front wheel much larger than the rear one. Although these high-wheel bicycles were faster, they were also dangerous, because riders sat high above the ground and could easily fall forward.",
+"To solve this problem, engineers in the 1880s designed the safety bicycle, which had two wheels of similar size and a chain that drove the rear wheel. This design was far more stable and soon became popular with both men and women.",
+"Since then, bicycles have continued to improve with lighter materials, better gears, and electric motors. Nevertheless, the basic design of the safety bicycle remains recognizable in most bicycles sold today."
+],
+explain: "依歷史時間順序排列：Early bicycles 為起點，Later 出現高輪車，其危險引出 To solve this problem 的安全自行車，Since then 則接續現代發展。代名詞 this problem 指前段的危險問題。"
+},
+{
+title: "為什麼蜜蜂需要我們的幫助",
+intro: "Bees play a quiet but essential role in producing much of the food we eat.",
+paragraphs: [
+"As they move from flower to flower collecting nectar, bees carry pollen that allows many plants to produce seeds and fruit. Without this pollination, crops such as apples, almonds, and cucumbers would yield far less.",
+"In recent decades, however, bee populations in many regions have declined. Pesticides, diseases, and the loss of wildflowers have all made it harder for bees to survive and find enough food.",
+"Farmers and scientists are therefore working together to reverse this trend. Some farmers plant strips of wildflowers beside their fields, while others reduce pesticide use during the flowering season.",
+"Ordinary people can help as well by growing bee-friendly plants and avoiding unnecessary chemicals in their gardens. Protecting bees, in other words, is also a way of protecting our own food supply."
+],
+explain: "邏輯順序為：先說明蜜蜂授粉的重要性，however 轉折指出數量下降與原因，therefore 引出農民與科學家的對策，最後以 as well 補充一般人能做的事，並以 in other words 總結。"
+}
+];
+
+
+const iconPaths = {
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  bolt:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/><path d="M12 21L8 9l2.5-6L12 21z"/><path d="M12 21l4-12-2.5-6L12 21z"/>',
+  flame:'<path d="M12 2c1 4-4 6-4 10a4 4 0 0 0 8 0c0-1.5-.5-2.5-1-3.5C16.5 10 18 11.5 18 14a6 6 0 0 1-12 0c0-5 5-7 6-12z"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  trophy:'<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1"/><path d="M17 6h3a2 2 0 0 1-2 4h-1"/>',
+  map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
+  ear:'<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 5-6 10a3.5 3.5 0 0 1-7 0"/><path d="M9.5 8.5a2.5 2.5 0 1 1 5 0c0 2.5-2.5 2.5-2.5 5"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  heart:'<path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,0)"/>',
+  home:'<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  volume:'<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/>',
+  star:'<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+  shuffle:'<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
+  fileText:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8"/>',
+  graduation:'<path d="M12 4L2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>'
+};
+function icon(name, filled){
+  const fill = filled ? 'currentColor' : 'none';
+  return '<svg viewBox="0 0 24 24" fill="' + fill + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (iconPaths[name] || iconPaths.star) + '</svg>';
+}
+function escapeHtml(text){
+  return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function shuffleArray(list){
+  const arr = list.slice();
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+function seededShuffle(list, seedText){
+  let seed = 0;
+  for(let i = 0; i < seedText.length; i++){ seed = (seed * 31 + seedText.charCodeAt(i)) >>> 0; }
+  const arr = list.slice();
+  for(let i = arr.length - 1; i > 0; i--){
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const j = seed % (i + 1);
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+function todayKey(offsetDays){
+  const d = new Date();
+  d.setDate(d.getDate() + (offsetDays || 0));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+const stateKey = 'muslingoStateV1';
+const defaultState = {
+  xp:0, gems:20, streak:0, lastDay:'', todayDate:'', todayCount:0,
+  totalAnswered:0, totalCorrect:0, bestCombo:0, sessionsDone:0, mockDone:0,
+  dailyDoneDate:'', achievements:{}, wrongBook:{}, theme:'auto', modesDone:{}
+};
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(stateKey);
+    if(raw){ return Object.assign({}, defaultState, JSON.parse(raw)); }
+  }catch(e){}
+  return Object.assign({}, defaultState);
+}
+function saveState(){
+  try{ localStorage.setItem(stateKey, JSON.stringify(state)); }catch(e){}
+}
+function levelInfo(xp){
+  let level = 1;
+  let need = 100;
+  let remain = xp;
+  while(remain >= need){ remain -= need; level++; need = 100 + (level - 1) * 60; }
+  return { level:level, into:remain, need:need, pct:Math.min(100, Math.round(remain / need * 100)) };
+}
+function touchDay(){
+  const today = todayKey(0);
+  if(state.todayDate !== today){ state.todayDate = today; state.todayCount = 0; }
+  if(state.lastDay !== today){
+    state.streak = (state.lastDay === todayKey(-1)) ? state.streak + 1 : 1;
+    state.lastDay = today;
+  }
+}
+function showToast(message){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+}
+const achievementDefs = [
+  { id:'firstSession', name:'初試身手', desc:'完成第一次練習', icon:'star', test:function(){ return state.sessionsDone >= 1; } },
+  { id:'xp300', name:'小有成就', desc:'累積 300 XP', icon:'bolt', test:function(){ return state.xp >= 300; } },
+  { id:'xp1500', name:'英文達人', desc:'累積 1500 XP', icon:'graduation', test:function(){ return state.xp >= 1500; } },
+  { id:'combo5', name:'連對高手', desc:'達成 5 連對', icon:'flame', test:function(){ return state.bestCombo >= 5; } },
+  { id:'combo10', name:'勢如破竹', desc:'達成 10 連對', icon:'flame', test:function(){ return state.bestCombo >= 10; } },
+  { id:'streak3', name:'持之以恆', desc:'連續學習 3 天', icon:'calendar', test:function(){ return state.streak >= 3; } },
+  { id:'streak7', name:'週週精進', desc:'連續學習 7 天', icon:'calendar', test:function(){ return state.streak >= 7; } },
+  { id:'answer100', name:'百題斬', desc:'累計作答 100 題', icon:'target', test:function(){ return state.totalAnswered >= 100; } },
+  { id:'answer300', name:'題海無涯', desc:'累計作答 300 題', icon:'layers', test:function(){ return state.totalAnswered >= 300; } },
+  { id:'mock1', name:'模擬初體驗', desc:'完成一次模擬測驗', icon:'clock', test:function(){ return state.mockDone >= 1; } },
+  { id:'daily1', name:'每日挑戰者', desc:'完成一次每日挑戰', icon:'sun', test:function(){ return !!state.dailyDoneDate; } },
+  { id:'allModes', name:'全能考生', desc:'每種模式至少完成一次', icon:'trophy', test:function(){
+      const need = ['vocab','cloze','bank','reading','structure','listening'];
+      return need.every(function(m){ return state.modesDone[m]; });
+  } }
+];
+function checkAchievements(){
+  achievementDefs.forEach(function(def){
+    if(!state.achievements[def.id] && def.test()){
+      state.achievements[def.id] = todayKey(0);
+      state.gems += 10;
+      showToast('解鎖成就：' + def.name + '（+10 寶石）');
+    }
+  });
+}
+function makeChoiceQuestion(base, correctText, distractors){
+  const options = shuffleArray([correctText].concat(distractors.slice(0, 3)));
+  base.options = options;
+  base.answer = options.indexOf(correctText);
+  base.inputType = 'choice';
+  return base;
+}
+function pickDistractors(pool, exclude, count, mapFn){
+  const candidates = shuffleArray(pool.filter(function(item){ return item !== exclude; }));
+  const result = [];
+  for(let i = 0; i < candidates.length && result.length < count; i++){
+    const value = mapFn(candidates[i]);
+    if(result.indexOf(value) < 0){ result.push(value); }
+  }
+  return result;
+}
+function vocabQuestion(entry, variant){
+  const word = entry[0], pos = entry[1], zh = entry[2], example = entry[3], exampleZh = entry[4];
+  if(variant === 0){
+    return makeChoiceQuestion({
+      id:'vocab:' + word + ':en2zh', type:'vocab', typeLabel:'單字挑戰',
+      promptHtml:'<span class="bigWord">' + escapeHtml(word) + '</span> <span class="pos">' + escapeHtml(pos) + '</span><br>這個單字的意思是？',
+      explain:word + '（' + pos + '）' + zh + '。例句：' + example + '（' + exampleZh + '）'
+    }, zh, pickDistractors(vocabData, entry, 3, function(e){ return e[2]; }));
+  }
+  if(variant === 1){
+    return makeChoiceQuestion({
+      id:'vocab:' + word + ':zh2en', type:'vocab', typeLabel:'單字挑戰',
+      promptHtml:'「' + escapeHtml(zh) + '」的英文是？ <span class="pos">（' + escapeHtml(pos) + '）</span>',
+      explain:word + '（' + pos + '）' + zh + '。例句：' + example + '（' + exampleZh + '）'
+    }, word, pickDistractors(vocabData, entry, 3, function(e){ return e[0]; }));
+  }
+  const blanked = example.replace(new RegExp('\\b' + word + '\\b', 'i'), '______');
+  return makeChoiceQuestion({
+    id:'vocab:' + word + ':fill', type:'vocab', typeLabel:'單字挑戰',
+    promptHtml:'選出最適合填入空格的單字：<br>' + escapeHtml(blanked),
+    explain:'答案是 ' + word + '（' + pos + '，' + zh + '）。完整例句：' + example + '（' + exampleZh + '）'
+  }, word, pickDistractors(vocabData, entry, 3, function(e){ return e[0]; }));
+}
+function buildVocabQuestions(count, seedText){
+  const picked = seedText ? seededShuffle(vocabData, seedText).slice(0, count) : shuffleArray(vocabData).slice(0, count);
+  return picked.map(function(entry, i){ return vocabQuestion(entry, i % 3); });
+}
+function renderPassageBlanks(passage, currentBlank, filledAnswers){
+  return escapeHtml(passage).replace(/\{\{(\d+)\}\}/g, function(match, numText){
+    const num = parseInt(numText, 10);
+    const filled = filledAnswers && filledAnswers[num - 1];
+    if(filled){
+      return '<span class="blank done">' + escapeHtml(filled) + '</span>';
+    }
+    const cls = (num === currentBlank) ? 'blank current' : 'blank';
+    return '<span class="' + cls + '">(' + num + ')</span>';
+  });
+}
+function buildClozeQuestions(passageIndex){
+  const item = clozeData[passageIndex % clozeData.length];
+  return item.questions.map(function(q, i){
+    return {
+      id:'cloze:' + passageIndex + ':' + i, type:'cloze', typeLabel:'綜合測驗',
+      passageHtml:renderPassageBlanks(item.passage, i + 1, null),
+      passageTitle:item.title,
+      promptHtml:'第 ' + (i + 1) + ' 格應填入？',
+      options:q.options.slice(), answer:q.answer, explain:q.explain, inputType:'choice'
+    };
+  });
+}
+function buildBankQuestions(passageIndex){
+  const item = bankData[passageIndex % bankData.length];
+  return item.answers.map(function(answerIdx, i){
+    return {
+      id:'bank:' + passageIndex + ':' + i, type:'bank', typeLabel:'文意選填',
+      passageHtml:renderPassageBlanks(item.passage, i + 1, null),
+      passageTitle:item.title,
+      promptHtml:'第 ' + (i + 1) + ' 格應填入哪個字？',
+      wordBank:item.wordBank.slice(),
+      options:item.wordBank.slice(), answer:answerIdx,
+      explain:item.explain, inputType:'bank'
+    };
+  });
+}
+function buildReadingQuestions(passageIndex){
+  const item = readingData[passageIndex % readingData.length];
+  return item.questions.map(function(q, i){
+    return {
+      id:'reading:' + passageIndex + ':' + i, type:'reading', typeLabel:'閱讀測驗',
+      passageHtml:escapeHtml(item.passage),
+      passageTitle:item.title,
+      promptHtml:escapeHtml(q.question),
+      options:q.options.slice(), answer:q.answer, explain:q.explain, inputType:'choice'
+    };
+  });
+}
+function buildStructureQuestions(setIndex){
+  const item = structureData[setIndex % structureData.length];
+  const order = shuffleArray(item.paragraphs.map(function(_, i){ return i; }));
+  return [{
+    id:'structure:' + setIndex, type:'structure', typeLabel:'篇章結構',
+    passageHtml:escapeHtml(item.intro),
+    passageTitle:item.title,
+    promptHtml:'請依正確順序點選下列段落，排出完整的篇章。',
+    orderItems:order.map(function(i){ return item.paragraphs[i]; }),
+    correctOrder:order.map(function(i){ return i; }),
+    explain:item.explain, inputType:'order', options:[], answer:-1
+  }];
+}
+function listeningQuestion(entry, variant){
+  const word = entry[0], pos = entry[1], zh = entry[2], example = entry[3], exampleZh = entry[4];
+  if(variant === 0){
+    return makeChoiceQuestion({
+      id:'listen:' + word + ':word', type:'listening', typeLabel:'聽力練習',
+      promptHtml:'仔細聽，選出聽到的單字意思。',
+      speakText:word, speakLabel:'播放單字',
+      explain:'你聽到的是 ' + word + '（' + pos + '，' + zh + '）。例句：' + example + '（' + exampleZh + '）'
+    }, zh, pickDistractors(vocabData, entry, 3, function(e){ return e[2]; }));
+  }
+  if(variant === 1){
+    return {
+      id:'listen:' + word + ':spell', type:'listening', typeLabel:'聽寫練習',
+      promptHtml:'仔細聽，拼出聽到的單字。提示：' + escapeHtml(pos) + '，' + escapeHtml(zh),
+      speakText:word, speakLabel:'播放單字',
+      answerText:word,
+      explain:'正確拼寫是 ' + word + '（' + pos + '，' + zh + '）。例句：' + example + '（' + exampleZh + '）',
+      inputType:'spell', options:[], answer:-1
+    };
+  }
+  const blanked = example.replace(new RegExp('\\b' + word + '\\b', 'i'), '______');
+  return makeChoiceQuestion({
+    id:'listen:' + word + ':sentence', type:'listening', typeLabel:'聽力練習',
+    promptHtml:'仔細聽句子，選出空格中的單字：<br>' + escapeHtml(blanked),
+    speakText:example, speakLabel:'播放句子',
+    explain:'句子是：' + example + '（' + exampleZh + '）空格單字為 ' + word + '（' + zh + '）。'
+  }, word, pickDistractors(vocabData, entry, 3, function(e){ return e[0]; }));
+}
+function buildListeningQuestions(count, seedText){
+  const picked = seedText ? seededShuffle(vocabData, seedText).slice(0, count) : shuffleArray(vocabData).slice(0, count);
+  return picked.map(function(entry, i){ return listeningQuestion(entry, i % 3); });
+}
+function randomIndex(length){ return Math.floor(Math.random() * length); }
+function buildMockQuestions(){
+  let questions = [];
+  questions = questions.concat(buildVocabQuestions(6));
+  questions = questions.concat(buildClozeQuestions(randomIndex(clozeData.length)));
+  questions = questions.concat(buildBankQuestions(randomIndex(bankData.length)));
+  questions = questions.concat(buildReadingQuestions(randomIndex(readingData.length)));
+  questions = questions.concat(buildListeningQuestions(3));
+  return questions;
+}
+const modeDefs = [
+  { id:'vocab', name:'單字挑戰', desc:'學測核心單字四選一與例句填空', icon:'book', color:'#4f46e5', tag:'10 題' },
+  { id:'cloze', name:'綜合測驗', desc:'克漏字：文法、詞彙與轉折語', icon:'fileText', color:'#0891b2', tag:'一篇 5 題' },
+  { id:'bank', name:'文意選填', desc:'從字庫選字填入短文空格', icon:'layers', color:'#7c3aed', tag:'一篇 5 題' },
+  { id:'reading', name:'閱讀測驗', desc:'主旨、細節、推論與字彙題', icon:'graduation', color:'#db2777', tag:'一篇 4 題' },
+  { id:'structure', name:'篇章結構', desc:'段落排序，掌握銜接線索', icon:'shuffle', color:'#ea580c', tag:'一組排序' },
+  { id:'listening', name:'聽力／聽寫', desc:'語音朗讀選答與拼寫輸入', icon:'ear', color:'#059669', tag:'9 題' }
+];
+function questionsForMode(modeId){
+  if(modeId === 'vocab'){ return buildVocabQuestions(10); }
+  if(modeId === 'cloze'){ return buildClozeQuestions(randomIndex(clozeData.length)); }
+  if(modeId === 'bank'){ return buildBankQuestions(randomIndex(bankData.length)); }
+  if(modeId === 'reading'){ return buildReadingQuestions(randomIndex(readingData.length)); }
+  if(modeId === 'structure'){ return buildStructureQuestions(randomIndex(structureData.length)); }
+  if(modeId === 'listening'){ return buildListeningQuestions(9); }
+  if(modeId === 'daily'){
+    return buildVocabQuestions(7, 'daily-vocab-' + todayKey(0))
+      .concat(buildListeningQuestions(3, 'daily-listen-' + todayKey(0)));
+  }
+  if(modeId === 'mock'){ return buildMockQuestions(); }
+  if(modeId === 'review'){ return buildReviewQuestions(); }
+  return [];
+}
+function buildReviewQuestions(){
+  const today = todayKey(0);
+  const entries = Object.keys(state.wrongBook).map(function(id){ return state.wrongBook[id]; });
+  const due = entries.filter(function(e){ return e.due <= today; });
+  const pool = due.length ? due : entries;
+  return shuffleArray(pool).slice(0, 12).map(function(entry){
+    const q = JSON.parse(JSON.stringify(entry.question));
+    q.isReview = true;
+    return q;
+  });
+}
+function speakEnglish(text){
+  if(!('speechSynthesis' in window)){
+    showToast('此裝置不支援語音朗讀，已改顯示文字提示。');
+    return false;
+  }
+  try{
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.92;
+    const voices = window.speechSynthesis.getVoices();
+    const englishVoice = voices.find(function(v){ return v.lang && v.lang.indexOf('en') === 0; });
+    if(englishVoice){ utterance.voice = englishVoice; }
+    window.speechSynthesis.speak(utterance);
+    return true;
+  }catch(e){
+    showToast('語音播放失敗，請再試一次。');
+    return false;
+  }
+}
+let currentView = 'home';
+let session = null;
+const appEl = document.getElementById('app');
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.theme || 'auto');
+}
+function topBarHtml(){
+  const themeIcon = state.theme === 'dark' ? 'sun' : 'moon';
+  return '<div class="topBar">' +
+    '<div class="logo"><span class="logoMark">' + icon('graduation') + '</span>muslingo</div>' +
+    '<div class="topStats">' +
+      '<span class="pill" style="color:#ea580c">' + icon('flame', true) + state.streak + '</span>' +
+      '<span class="pill" style="color:var(--gem)">' + icon('gem') + state.gems + '</span>' +
+      '<button class="iconBtn" id="themeBtn" aria-label="切換深色或淺色模式">' + icon(themeIcon) + '</button>' +
+    '</div></div>';
+}
+function bindTopBar(){
+  const btn = document.getElementById('themeBtn');
+  if(btn){
+    btn.addEventListener('click', function(){
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState(); applyTheme(); render();
+    });
+  }
+}
+function dueWrongCount(){
+  const today = todayKey(0);
+  return Object.keys(state.wrongBook).filter(function(id){ return state.wrongBook[id].due <= today; }).length;
+}
+function renderHome(){
+  touchDay();
+  const info = levelInfo(state.xp);
+  const goal = 20;
+  const goalPct = Math.min(100, Math.round(state.todayCount / goal * 100));
+  const due = dueWrongCount();
+  const wrongTotal = Object.keys(state.wrongBook).length;
+  const dailyDone = state.dailyDoneDate === todayKey(0);
+  let html = topBarHtml();
+  html += '<section class="hero"><h1>學測英文大冒險</h1>' +
+    '<p>每天練一點，把單字、克漏字與閱讀變成闖關。連續學習 ' + state.streak + ' 天，繼續保持。</p>' +
+    '<div class="levelRow"><div class="levelBadge"><span>等級</span><b>' + info.level + '</b></div>' +
+    '<div class="xpWrap"><div class="xpLabel"><span>' + state.xp + ' XP</span><span>距離下一級還差 ' + (info.need - info.into) + ' XP</span></div>' +
+    '<div class="bar"><div class="barFill" style="width:' + info.pct + '%"></div></div></div></div></section>';
+  html += '<div class="card goalRow"><span class="modeIcon" style="background:#f59e0b">' + icon('target') + '</span>' +
+    '<div class="grow"><b>今日目標：作答 ' + goal + ' 題</b><div class="bar light" style="margin-top:6px"><div class="barFill" style="width:' + goalPct + '%"></div></div></div>' +
+    '<b>' + state.todayCount + ' / ' + goal + '</b></div>';
+  html += '<h2 class="sectionTitle">' + icon('sun') + '每日與挑戰</h2><div class="grid2">';
+  html += '<button class="modeCard wideCard" data-start="daily"><span class="modeIcon" style="background:#f59e0b">' + icon('calendar') + '</span>' +
+    '<span class="grow"><b>每日挑戰</b><span>' + (dailyDone ? '今天已完成，明天再來挑戰新題目。' : '今日精選 10 題，完成可獲得額外寶石。') + '</span></span>' +
+    '<span class="tag">' + (dailyDone ? '已完成' : '10 題') + '</span></button>';
+  html += '<button class="modeCard wideCard" data-start="mock"><span class="modeIcon" style="background:#dc2626">' + icon('clock') + '</span>' +
+    '<span class="grow"><b>模擬測驗</b><span>混合題型計時 15 分鐘，結束提供分數、級分估計與題型分析。</span></span>' +
+    '<span class="tag">23 題</span></button>';
+  html += '<button class="modeCard wideCard" data-start="review"><span class="modeIcon" style="background:#0891b2">' + icon('refresh') + '</span>' +
+    '<span class="grow"><b>錯題複習</b><span>' + (wrongTotal ? ('錯題本共 ' + wrongTotal + ' 題，其中 ' + due + ' 題今日到期。') : '目前沒有錯題，答錯的題目會自動收錄到這裡。') + '</span></span>' +
+    '<span class="tag">' + (due ? due + ' 題到期' : 'SRS') + '</span></button>';
+  html += '</div>';
+  html += '<h2 class="sectionTitle">' + icon('book') + '學測題型練習</h2><div class="grid2">';
+  modeDefs.forEach(function(mode){
+    html += '<button class="modeCard" data-start="' + mode.id + '">' +
+      '<span class="modeIcon" style="background:' + mode.color + '">' + icon(mode.icon) + '</span>' +
+      '<b>' + mode.name + '</b><span>' + mode.desc + '</span><span class="tag">' + mode.tag + '</span></button>';
+  });
+  html += '</div>';
+  html += '<h2 class="sectionTitle">' + icon('trophy') + '我的進度</h2><div class="grid2">';
+  html += '<button class="modeCard" data-nav="map"><span class="modeIcon" style="background:#059669">' + icon('map') + '</span><b>關卡地圖</b><span>查看等級節點與解鎖進度</span></button>';
+  html += '<button class="modeCard" data-nav="achievements"><span class="modeIcon" style="background:#f97316">' + icon('award') + '</span><b>成就牆</b><span>已解鎖 ' + Object.keys(state.achievements).length + ' / ' + achievementDefs.length + ' 項成就</span></button>';
+  html += '<button class="modeCard" data-nav="wrongbook"><span class="modeIcon" style="background:#7c3aed">' + icon('edit') + '</span><b>錯題本</b><span>共 ' + wrongTotal + ' 題，依間隔複習排程</span></button>';
+  html += '<div class="card"><b>累計表現</b><p class="small" style="margin:6px 0 0">作答 ' + state.totalAnswered + ' 題，答對 ' + state.totalCorrect + ' 題' +
+    (state.totalAnswered ? '，正確率 ' + Math.round(state.totalCorrect / state.totalAnswered * 100) + '%。' : '。') +
+    '<br>最佳連對 ' + state.bestCombo + ' 題。</p></div>';
+  html += '</div>';
+  html += '<footer>muslingo 0.1.0，離線可用，進度保存在此裝置。題目皆為原創練習，非歷屆試題。</footer>';
+  appEl.innerHTML = html;
+  bindTopBar();
+  bindStartButtons();
+  bindNavButtons();
+}
+function bindStartButtons(){
+  appEl.querySelectorAll('[data-start]').forEach(function(btn){
+    btn.addEventListener('click', function(){ startSession(btn.getAttribute('data-start')); });
+  });
+}
+function bindNavButtons(){
+  appEl.querySelectorAll('[data-nav]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goView(btn.getAttribute('data-nav')); });
+  });
+}
+const mapNodes = [
+  { level:1, name:'起點村', desc:'熟悉單字與基本題型', color:'#059669', icon:'home' },
+  { level:2, name:'單字森林', desc:'累積核心字彙量', color:'#16a34a', icon:'book' },
+  { level:3, name:'克漏字峽谷', desc:'文法與轉折語考點', color:'#0891b2', icon:'fileText' },
+  { level:4, name:'閱讀高原', desc:'長文理解與推論', color:'#4f46e5', icon:'graduation' },
+  { level:5, name:'聽力港灣', desc:'聽懂單字與句子', color:'#7c3aed', icon:'ear' },
+  { level:7, name:'模擬競技場', desc:'計時混合題型挑戰', color:'#db2777', icon:'clock' },
+  { level:10, name:'學測之巔', desc:'穩定發揮，邁向滿級分', color:'#ea580c', icon:'trophy' }
+];
+function renderMap(){
+  const info = levelInfo(state.xp);
+  let html = topBarHtml();
+  html += '<h2 class="sectionTitle">' + icon('map') + '關卡地圖</h2>';
+  html += '<p class="small">目前等級 ' + info.level + '，共 ' + state.xp + ' XP。完成練習累積 XP，依序解鎖節點。</p>';
+  html += '<div class="mapPath">';
+  mapNodes.forEach(function(node){
+    const unlocked = info.level >= node.level;
+    html += '<div class="mapNode"><div class="nodeDot' + (unlocked ? '' : ' locked') + '"' +
+      (unlocked ? ' style="background:' + node.color + '"' : '') + '>' +
+      (unlocked ? icon(node.icon) : icon('lock')) + '</div>' +
+      '<div class="nodeInfo"><b>' + node.name + '</b><span>' +
+      (unlocked ? node.desc : '等級 ' + node.level + ' 解鎖') + '</span></div></div>';
+  });
+  html += '</div>';
+  appEl.innerHTML = html;
+  bindTopBar();
+}
+function renderAchievements(){
+  let html = topBarHtml();
+  html += '<h2 class="sectionTitle">' + icon('award') + '成就牆</h2>';
+  html += '<p class="small">已解鎖 ' + Object.keys(state.achievements).length + ' / ' + achievementDefs.length + ' 項，每項成就獎勵 10 寶石。</p>';
+  html += '<div class="badgeGrid">';
+  achievementDefs.forEach(function(def){
+    const unlocked = !!state.achievements[def.id];
+    html += '<div class="badgeCard' + (unlocked ? '' : ' locked') + '">' +
+      '<div class="badgeIcon">' + icon(unlocked ? def.icon : 'lock') + '</div>' +
+      '<b>' + def.name + '</b><span>' + def.desc + (unlocked ? '<br>解鎖於 ' + state.achievements[def.id] : '') + '</span></div>';
+  });
+  html += '</div>';
+  appEl.innerHTML = html;
+  bindTopBar();
+}
+function renderWrongBook(){
+  const today = todayKey(0);
+  const entries = Object.keys(state.wrongBook).map(function(id){ return state.wrongBook[id]; })
+    .sort(function(a, b){ return a.due < b.due ? -1 : 1; });
+  let html = topBarHtml();
+  html += '<h2 class="sectionTitle">' + icon('edit') + '錯題本</h2>';
+  if(!entries.length){
+    html += '<div class="emptyState">' + icon('check') + '<p>目前沒有錯題。練習時答錯的題目會自動收錄，並依 1、3、7、14 天間隔安排複習。</p></div>';
+  }else{
+    html += '<p class="small">共 ' + entries.length + ' 題，今日到期 ' + dueWrongCount() + ' 題。複習答對會拉長下次間隔，連續答對可移出錯題本。</p>';
+    html += '<button class="primaryBtn" data-start="review" style="margin:0 0 14px">開始複習</button>';
+    entries.forEach(function(entry){
+      const q = entry.question;
+      const dueNow = entry.due <= today;
+      html += '<div class="wrongItem"><div class="grow"><b>' + escapeHtml(q.typeLabel || '練習題') + '</b>' +
+        '<div class="small">' + stripHtml(q.promptHtml || '') + '</div>' +
+        '<div class="small">答錯 ' + entry.wrongCount + ' 次，複習階段 ' + (entry.level + 1) + '</div></div>' +
+        '<span class="dueTag' + (dueNow ? '' : ' later') + '">' + (dueNow ? '今日到期' : entry.due + ' 到期') + '</span></div>';
+    });
+  }
+  appEl.innerHTML = html;
+  bindTopBar();
+  bindStartButtons();
+}
+function stripHtml(htmlText){
+  const div = document.createElement('div');
+  div.innerHTML = htmlText;
+  return div.textContent || '';
+}
+function renderNav(){
+  const items = [
+    { id:'home', name:'首頁', icon:'home' },
+    { id:'map', name:'地圖', icon:'map' },
+    { id:'achievements', name:'成就', icon:'award' },
+    { id:'wrongbook', name:'錯題本', icon:'edit' }
+  ];
+  document.getElementById('bottomNav').innerHTML = items.map(function(item){
+    return '<button class="navBtn' + (currentView === item.id ? ' active' : '') + '" data-nav="' + item.id + '">' +
+      icon(item.icon) + item.name + '</button>';
+  }).join('');
+  document.querySelectorAll('#bottomNav [data-nav]').forEach(function(btn){
+    btn.addEventListener('click', function(){ goView(btn.getAttribute('data-nav')); });
+  });
+}
+function goView(view){
+  if(session){ stopTimer(); session = null; }
+  currentView = view;
+  render();
+  window.scrollTo(0, 0);
+}
+function render(){
+  renderNav();
+  if(currentView === 'map'){ renderMap(); }
+  else if(currentView === 'achievements'){ renderAchievements(); }
+  else if(currentView === 'wrongbook'){ renderWrongBook(); }
+  else if(currentView === 'quiz'){ renderQuestion(); }
+  else if(currentView === 'result'){ renderResult(); }
+  else { currentView = 'home'; renderHome(); }
+}
+function startSession(modeId){
+  const questions = questionsForMode(modeId);
+  if(!questions.length){
+    showToast(modeId === 'review' ? '錯題本目前是空的，先去練習吧。' : '目前沒有可用題目。');
+    return;
+  }
+  session = {
+    mode:modeId,
+    questions:questions,
+    index:0,
+    hearts:3,
+    combo:0,
+    maxCombo:0,
+    correctCount:0,
+    answeredCount:0,
+    xpGained:0,
+    gemsGained:0,
+    exam:modeId === 'mock',
+    secondsLeft:modeId === 'mock' ? 15 * 60 : 0,
+    timerId:null,
+    results:[],
+    answered:false,
+    orderPicked:[]
+  };
+  currentView = 'quiz';
+  render();
+  window.scrollTo(0, 0);
+  if(session.exam){ startTimer(); }
+}
+function startTimer(){
+  stopTimer();
+  session.timerId = setInterval(function(){
+    if(!session){ stopTimer(); return; }
+    session.secondsLeft--;
+    const timerEl = document.getElementById('timer');
+    if(timerEl){
+      timerEl.textContent = formatTime(session.secondsLeft);
+      timerEl.classList.toggle('low', session.secondsLeft <= 60);
+    }
+    if(session.secondsLeft <= 0){
+      stopTimer();
+      showToast('時間到，自動交卷。');
+      finishSession(true);
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if(session && session.timerId){ clearInterval(session.timerId); session.timerId = null; }
+}
+function formatTime(totalSeconds){
+  const safe = Math.max(0, totalSeconds);
+  return String(Math.floor(safe / 60)).padStart(2,'0') + ':' + String(safe % 60).padStart(2,'0');
+}
+function heartsHtml(){
+  let html = '<span class="hearts" aria-label="生命值">';
+  for(let i = 0; i < 3; i++){
+    html += '<span class="' + (i < session.hearts ? '' : 'lost') + '">' + icon('heart', i < session.hearts) + '</span>';
+  }
+  return html + '</span>';
+}
+function renderQuestion(){
+  if(!session){ goView('home'); return; }
+  const q = session.questions[session.index];
+  session.answered = false;
+  session.orderPicked = [];
+  const progressPct = Math.round(session.index / session.questions.length * 100);
+  let html = topBarHtml();
+  html += '<div class="quizHead"><button class="iconBtn" id="quitBtn" aria-label="離開練習">' + icon('x') + '</button>' +
+    '<div class="bar light" style="flex:1"><div class="barFill" style="width:' + progressPct + '%"></div></div>' +
+    (session.exam ? '<span class="timer" id="timer">' + formatTime(session.secondsLeft) + '</span>' : heartsHtml()) +
+    '</div>';
+  html += '<div class="qMeta"><span class="typeTag">' + escapeHtml(q.typeLabel) + '</span>' +
+    '<span class="small">第 ' + (session.index + 1) + ' / ' + session.questions.length + ' 題</span>' +
+    '<span class="comboBadge' + (session.combo >= 2 ? ' on' : '') + '" id="comboBadge">' + icon('flame', true) + session.combo + ' 連對</span></div>';
+  if(q.passageTitle){ html += '<h2 class="sectionTitle" style="margin-top:4px">' + icon('book') + escapeHtml(q.passageTitle) + '</h2>'; }
+  if(q.passageHtml){ html += '<div class="passage">' + q.passageHtml + '</div>'; }
+  html += '<div class="prompt">' + q.promptHtml + '</div>';
+  if(q.speakText){
+    const hasTts = 'speechSynthesis' in window;
+    html += '<p><button class="speakBtn" id="speakBtn">' + icon('volume') + escapeHtml(q.speakLabel || '播放') + '</button></p>';
+    if(!hasTts){
+      html += '<p class="small">此裝置不支援語音朗讀，文字提示：' + escapeHtml(q.speakText) + '</p>';
+    }
+  }
+  if(q.inputType === 'choice'){
+    html += '<div class="options">' + q.options.map(function(option, i){
+      return '<button class="optBtn" data-option="' + i + '"><span class="letter">' + 'ABCD'[i] + '</span><span>' + escapeHtml(option) + '</span></button>';
+    }).join('') + '</div>';
+  }else if(q.inputType === 'bank'){
+    html += '<div class="chipBank">' + q.wordBank.map(function(word, i){
+      return '<button class="chip" data-option="' + i + '">' + escapeHtml(word) + '</button>';
+    }).join('') + '</div>';
+  }else if(q.inputType === 'spell'){
+    html += '<input class="spellInput" id="spellInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="輸入你聽到的單字" aria-label="拼寫輸入">' +
+      '<button class="primaryBtn" id="spellSubmit">送出答案</button>';
+  }else if(q.inputType === 'order'){
+    html += '<div class="orderPick">' + q.orderItems.map(function(text, i){
+      return '<button class="orderBtn" data-order="' + i + '"><span class="seq">?</span><span>' + escapeHtml(text) + '</span></button>';
+    }).join('') + '</div>' +
+    '<button class="ghostBtn" id="orderReset">清除重排</button>' +
+    '<button class="primaryBtn" id="orderSubmit" disabled>確認順序</button>';
+  }
+  html += '<div class="feedback" id="feedback"></div>';
+  html += '<button class="primaryBtn hidden" id="nextBtn">' +
+    (session.index + 1 >= session.questions.length ? '查看結果' : '下一題') + '</button>';
+  appEl.innerHTML = html;
+  bindTopBar();
+  document.getElementById('quitBtn').addEventListener('click', function(){
+    stopTimer(); session = null; goView('home');
+  });
+  const speakBtn = document.getElementById('speakBtn');
+  if(speakBtn){
+    speakBtn.addEventListener('click', function(){ speakEnglish(q.speakText); });
+    setTimeout(function(){ if(session && session.questions[session.index] === q){ speakEnglish(q.speakText); } }, 350);
+  }
+  appEl.querySelectorAll('[data-option]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      answerQuestion(parseInt(btn.getAttribute('data-option'), 10), btn);
+    });
+  });
+  const spellSubmit = document.getElementById('spellSubmit');
+  if(spellSubmit){
+    const input = document.getElementById('spellInput');
+    const submit = function(){ answerSpell(input.value); };
+    spellSubmit.addEventListener('click', submit);
+    input.addEventListener('keydown', function(event){ if(event.key === 'Enter'){ submit(); } });
+    setTimeout(function(){ input.focus(); }, 100);
+  }
+  appEl.querySelectorAll('[data-order]').forEach(function(btn){
+    btn.addEventListener('click', function(){ pickOrder(parseInt(btn.getAttribute('data-order'), 10), btn); });
+  });
+  const orderReset = document.getElementById('orderReset');
+  if(orderReset){
+    orderReset.addEventListener('click', function(){
+      if(session.answered){ return; }
+      session.orderPicked = [];
+      renderQuestionKeepSession();
+    });
+  }
+  const orderSubmit = document.getElementById('orderSubmit');
+  if(orderSubmit){ orderSubmit.addEventListener('click', answerOrder); }
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+}
+function renderQuestionKeepSession(){
+  const combo = session.combo;
+  renderQuestion();
+  session.combo = combo;
+}
+function pickOrder(itemIndex, btn){
+  if(session.answered){ return; }
+  const pos = session.orderPicked.indexOf(itemIndex);
+  if(pos >= 0){
+    session.orderPicked.splice(pos, 1);
+  }else{
+    session.orderPicked.push(itemIndex);
+  }
+  appEl.querySelectorAll('[data-order]').forEach(function(el){
+    const idx = parseInt(el.getAttribute('data-order'), 10);
+    const pickedPos = session.orderPicked.indexOf(idx);
+    el.classList.toggle('picked', pickedPos >= 0);
+    el.querySelector('.seq').textContent = pickedPos >= 0 ? String(pickedPos + 1) : '?';
+  });
+  const submit = document.getElementById('orderSubmit');
+  if(submit){ submit.disabled = session.orderPicked.length !== session.questions[session.index].orderItems.length; }
+}
+function correctAnswerText(q){
+  if(q.inputType === 'spell'){ return q.answerText; }
+  if(q.inputType === 'order'){
+    return q.correctOrder.map(function(originalIdx, i){
+      return (i + 1) + '. ' + q.orderItems[q.correctOrder.indexOf(i)] ;
+    }).join(' ');
+  }
+  return q.options[q.answer];
+}
+function recordAnswer(q, isCorrect){
+  touchDay();
+  state.todayCount++;
+  state.totalAnswered++;
+  session.answeredCount++;
+  if(isCorrect){
+    state.totalCorrect++;
+    session.correctCount++;
+    session.combo++;
+    session.maxCombo = Math.max(session.maxCombo, session.combo);
+    state.bestCombo = Math.max(state.bestCombo, session.combo);
+    const gained = 10 + Math.min(10, session.combo * 2);
+    session.xpGained += gained;
+    state.xp += gained;
+    if(session.combo > 0 && session.combo % 5 === 0){
+      session.gemsGained += 3;
+      state.gems += 3;
+    }
+    if(q.isReview && state.wrongBook[q.id]){
+      const entry = state.wrongBook[q.id];
+      entry.level++;
+      const intervals = [1, 3, 7, 14];
+      if(entry.level >= intervals.length){
+        delete state.wrongBook[q.id];
+      }else{
+        entry.due = todayKey(intervals[entry.level]);
+      }
+    }
+  }else{
+    session.combo = 0;
+    if(!session.exam){ session.hearts--; }
+    const existing = state.wrongBook[q.id];
+    if(existing){
+      existing.wrongCount++;
+      existing.level = 0;
+      existing.due = todayKey(1);
+      existing.question = JSON.parse(JSON.stringify(q));
+    }else{
+      state.wrongBook[q.id] = {
+        question:JSON.parse(JSON.stringify(q)),
+        due:todayKey(1), level:0, wrongCount:1
+      };
+    }
+  }
+  session.results.push({ question:q, correct:isCorrect });
+  checkAchievements();
+  saveState();
+}
+function showFeedback(q, isCorrect){
+  const feedback = document.getElementById('feedback');
+  const comboText = isCorrect && session.combo >= 2 ? '目前 ' + session.combo + ' 連對，額外 XP 加成中。' : '';
+  feedback.className = 'feedback show ' + (isCorrect ? 'good' : 'bad');
+  feedback.innerHTML = '<h3>' + (isCorrect ? '答對了' : '答錯了') + '</h3>' +
+    (isCorrect ? '' : '<p>正確答案：<b>' + escapeHtml(correctAnswerText(q)) + '</b></p>') +
+    '<p>' + escapeHtml(q.explain || '') + '</p>' +
+    (comboText ? '<p>' + comboText + '</p>' : '');
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('hidden');
+  if(!session.exam && session.hearts <= 0){
+    nextBtn.textContent = '生命值用完，查看結果';
+  }
+  feedback.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function answerQuestion(optionIndex, btn){
+  if(!session || session.answered){ return; }
+  const q = session.questions[session.index];
+  const isCorrect = optionIndex === q.answer;
+  session.answered = true;
+  recordAnswer(q, isCorrect);
+  appEl.querySelectorAll('[data-option]').forEach(function(el){
+    const idx = parseInt(el.getAttribute('data-option'), 10);
+    el.disabled = true;
+    if(idx === q.answer){ el.classList.add('correct'); }
+    else if(idx === optionIndex){ el.classList.add('wrong'); }
+    else if(q.inputType === 'bank'){ el.classList.add('used'); }
+  });
+  if(session.exam){ nextQuestion(); return; }
+  showFeedback(q, isCorrect);
+}
+function answerSpell(value){
+  if(!session || session.answered){ return; }
+  const q = session.questions[session.index];
+  const normalized = String(value || '').trim().toLowerCase();
+  if(!normalized){ showToast('請先輸入你聽到的單字。'); return; }
+  const isCorrect = normalized === q.answerText.toLowerCase();
+  session.answered = true;
+  recordAnswer(q, isCorrect);
+  const input = document.getElementById('spellInput');
+  const submit = document.getElementById('spellSubmit');
+  if(input){ input.disabled = true; input.style.borderColor = isCorrect ? 'var(--good)' : 'var(--bad)'; }
+  if(submit){ submit.disabled = true; }
+  if(session.exam){ nextQuestion(); return; }
+  showFeedback(q, isCorrect);
+}
+function answerOrder(){
+  if(!session || session.answered){ return; }
+  const q = session.questions[session.index];
+  const pickedOriginal = session.orderPicked.map(function(itemIdx){ return q.correctOrder[itemIdx]; });
+  const isCorrect = pickedOriginal.every(function(value, i){ return value === i; });
+  session.answered = true;
+  recordAnswer(q, isCorrect);
+  appEl.querySelectorAll('[data-order]').forEach(function(el){
+    const idx = parseInt(el.getAttribute('data-order'), 10);
+    el.disabled = true;
+    el.classList.add(q.correctOrder[idx] === session.orderPicked.indexOf(idx) ? 'correct' : 'wrong');
+  });
+  const submit = document.getElementById('orderSubmit');
+  if(submit){ submit.disabled = true; }
+  if(session.exam){ nextQuestion(); return; }
+  showFeedback(q, isCorrect);
+}
+function nextQuestion(){
+  if(!session){ return; }
+  if(!session.exam && session.hearts <= 0){ finishSession(false); return; }
+  if(session.index + 1 >= session.questions.length){ finishSession(false); return; }
+  session.index++;
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+function gradeEstimate(pct){
+  if(pct >= 92){ return 15; }
+  if(pct >= 86){ return 14; }
+  if(pct >= 80){ return 13; }
+  if(pct >= 74){ return 12; }
+  if(pct >= 68){ return 11; }
+  if(pct >= 62){ return 10; }
+  if(pct >= 56){ return 9; }
+  if(pct >= 50){ return 8; }
+  if(pct >= 44){ return 7; }
+  if(pct >= 38){ return 6; }
+  if(pct >= 32){ return 5; }
+  if(pct >= 26){ return 4; }
+  if(pct >= 20){ return 3; }
+  if(pct >= 12){ return 2; }
+  return 1;
+}
+let lastResult = null;
+function finishSession(timeUp){
+  if(!session){ return; }
+  stopTimer();
+  const total = session.questions.length;
+  const answered = session.answeredCount;
+  const pct = total ? Math.round(session.correctCount / total * 100) : 0;
+  state.sessionsDone++;
+  if(session.mode === 'mock'){ state.mockDone++; }
+  if(session.mode === 'daily' && state.dailyDoneDate !== todayKey(0)){
+    state.dailyDoneDate = todayKey(0);
+    state.gems += 15;
+    session.gemsGained += 15;
+  }
+  if(modeDefs.some(function(m){ return m.id === session.mode; })){
+    state.modesDone[session.mode] = true;
+  }
+  const bonusXp = pct >= 80 ? 20 : (pct >= 60 ? 10 : 0);
+  if(bonusXp){ state.xp += bonusXp; session.xpGained += bonusXp; }
+  checkAchievements();
+  saveState();
+  lastResult = {
+    mode:session.mode, exam:session.exam, timeUp:!!timeUp,
+    total:total, answered:answered, correct:session.correctCount, pct:pct,
+    xpGained:session.xpGained, gemsGained:session.gemsGained,
+    maxCombo:session.maxCombo, results:session.results,
+    grade:gradeEstimate(pct), score:Math.round(pct)
+  };
+  session = null;
+  currentView = 'result';
+  render();
+  window.scrollTo(0, 0);
+}
+function modeName(modeId){
+  const found = modeDefs.find(function(m){ return m.id === modeId; });
+  if(found){ return found.name; }
+  if(modeId === 'daily'){ return '每日挑戰'; }
+  if(modeId === 'mock'){ return '模擬測驗'; }
+  if(modeId === 'review'){ return '錯題複習'; }
+  return '練習';
+}
+function renderResult(){
+  if(!lastResult){ goView('home'); return; }
+  const r = lastResult;
+  let html = topBarHtml();
+  html += '<section class="card resultHero"><p class="small" style="margin:0">' + modeName(r.mode) + (r.timeUp ? '（時間到交卷）' : '') + '完成</p>' +
+    '<div class="score">' + (r.exam ? r.score + ' 分' : r.pct + '%') + '</div>' +
+    '<p style="margin:4px 0 0">答對 ' + r.correct + ' / ' + r.total + ' 題' +
+    (r.exam ? '，學測級分估計約 <b>' + r.grade + ' 級分</b>（僅供練習參考）' : '') + '</p></section>';
+  html += '<div class="statGrid">' +
+    '<div class="statBox"><b>+' + r.xpGained + '</b><span>獲得 XP</span></div>' +
+    '<div class="statBox"><b>+' + r.gemsGained + '</b><span>獲得寶石</span></div>' +
+    '<div class="statBox"><b>' + r.maxCombo + '</b><span>最佳連對</span></div></div>';
+  const byType = {};
+  r.results.forEach(function(item){
+    const label = item.question.typeLabel || '其他';
+    if(!byType[label]){ byType[label] = { total:0, correct:0 }; }
+    byType[label].total++;
+    if(item.correct){ byType[label].correct++; }
+  });
+  html += '<div class="card"><b>各題型正確率</b>';
+  Object.keys(byType).forEach(function(label){
+    const t = byType[label];
+    const pct = Math.round(t.correct / t.total * 100);
+    html += '<div class="typeRow"><span class="grow">' + escapeHtml(label) + '</span>' +
+      '<span class="bar"><span class="barFill" style="display:block;width:' + pct + '%"></span></span>' +
+      '<b>' + t.correct + '/' + t.total + '（' + pct + '%）</b></div>';
+  });
+  html += '</div>';
+  const wrongResults = r.results.filter(function(item){ return !item.correct; });
+  if(wrongResults.length){
+    html += '<h2 class="sectionTitle">' + icon('edit') + '錯題回顧</h2>';
+    wrongResults.forEach(function(item){
+      const q = item.question;
+      html += '<div class="reviewItem"><div class="q">' + escapeHtml(q.typeLabel) + '：' + stripHtml(q.promptHtml || '') + '</div>' +
+        '<p>正確答案：<span class="okText">' + escapeHtml(correctAnswerText(q)) + '</span></p>' +
+        '<p>' + escapeHtml(q.explain || '') + '</p></div>';
+    });
+    html += '<p class="small">以上錯題已收錄至錯題本，將依間隔複習排程再次出現。</p>';
+  }else if(r.answered === r.total){
+    html += '<div class="emptyState">' + icon('trophy') + '<p>全部答對，表現出色。</p></div>';
+  }
+  html += '<button class="primaryBtn" id="againBtn">再練一次</button>';
+  html += '<button class="ghostBtn" id="homeBtn">回到首頁</button>';
+  appEl.innerHTML = html;
+  bindTopBar();
+  document.getElementById('againBtn').addEventListener('click', function(){ startSession(r.mode); });
+  document.getElementById('homeBtn').addEventListener('click', function(){ goView('home'); });
+}
+applyTheme();
+touchDay();
+saveState();
+render();
+</script>
+</body>
+</html>
