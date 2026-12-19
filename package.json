@@ -1,13 +1,13 @@
 {
   "name": "muslingo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "game-like 語言學習 App，著重臺灣高中學測英文複習",
   "author": "HaveLightII",
   "license": "GPL-3.0-or-later",
   "private": true,
   "scripts": {
     "tauri": "tauri",
-    "test": "node test_data.mjs"
+    "test": "node test_data.mjs && node test_session.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

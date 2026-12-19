@@ -1,9 +1,9 @@
-# HANDOFF：muslingo 0.2.0
+# HANDOFF：muslingo 0.2.1
 
 ## 最終狀態
 
-- 專案位於遠端 Ubuntu 主機 `havelight-ubuntu-main` 的 `/home/havelight/gits/muslingo/`，2026-12-19 完成 0.2.0 修改並 push 到 GitHub `main`（本文件不寫死自身 commit hash，版本以 `git log` 為準）。
-- game-like 語言學習 App，著重臺灣高中學測英文複習；Tauri 2，版本 0.2.0，productName `muslingo`，identifier `tw.havelight.muslingo`。
+- 專案位於遠端 Ubuntu 主機 `havelight-ubuntu-main` 的 `/home/havelight/gits/muslingo/`，2026-12-19 完成 0.2.1 修改並 push 到 GitHub `main`（0.2.1 未發布 GitHub Release，latest 仍為 v0.2.0）（本文件不寫死自身 commit hash，版本以 `git log` 為準）。
+- game-like 語言學習 App，著重臺灣高中學測英文複習；Tauri 2，版本 0.2.1，productName `muslingo`，identifier `tw.havelight.muslingo`。
 - 單檔前端 `src/index.html` 同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），無 bundler、無後端、離線可用，進度存 localStorage（鍵 `muslingoStateV1`）。
 - 介面繁體中文（台灣用語），圖示為 inline SVG，JS 函數與變數為 camelCase。
 - GitHub 儲存庫：https://github.com/HaveLightII/Muslingo（origin `git@github.com:HaveLightII/Muslingo.git`，分支 `main`）。
@@ -14,7 +14,7 @@
 
 - 作者：HaveLightII；Copyright (C) 2026 HaveLightII。
 - 授權：GNU General Public License v3 或更新版本（GPL-3.0-or-later），完整文字見根目錄 `LICENSE`。
-- `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` bundle（publisher／copyright／license／licenseFile）皆已標示作者與授權，版本皆為 0.2.0。
+- `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` bundle（publisher／copyright／license／licenseFile）皆已標示作者與授權，版本皆為 0.2.1。
 
 ## 功能摘要
 
@@ -23,6 +23,7 @@
 - 遊戲化：即時回饋與解析、combo 連對加分、生命值 3、關卡地圖節點、XP 升級、12 項成就徽章。
 - 錯題本與 SRS：答錯自動收錄，間隔 1／3／7／14 天；複習答對拉長間隔，連續答對移出錯題本。
 - 深色／淺色模式可切換，預設跟隨系統；響應式版面，手機直式優先。
+- 挑戰續作（0.2.1）：進行中的挑戰保存於 localStorage 鍵 `muslingoSessionV1`，中途離開後首頁顯示「繼續挑戰」卡片，從該題繼續；時間以牆鐘照算（見下節）。
 
 ## 0.2.0 變更
 
@@ -51,6 +52,16 @@
 - 產生方式：`python3 scripts/makeIcons.py`（Pillow，4 倍超取樣）產出 1024x1024 主圖 `src-tauri/icons/icon.png`；再執行 `npx tauri icon src-tauri/icons/icon.png` 產生 Android mipmap（含 adaptive foreground 與 `mipmap-anydpi-v26/ic_launcher.xml`）、Linux、Windows、iOS 全套圖示。注意 `tauri icon` 會把 `icon.png` 覆寫為 512x512，執行後需再跑一次 `makeIcons.py` 還原 1024 主圖。
 - 網頁版 favicon 已同步：`src/index.html` 內嵌 64x64 PNG data URI。
 
+## 0.2.1 變更：挑戰續作，時間照算
+
+- 工作階段持久化：進行中的挑戰（所有模式，含每日挑戰、模擬測驗、歷屆試題、錯題複習）保存於 localStorage 鍵 `muslingoSessionV1`（`version:1`），內容含模式、完整題目集合（含選項順序與正確答案，回來不變樣）、目前題號、已作答結果、生命值、combo、correctCount／answeredCount、xpGained／gemsGained、exam 旗標、startedAt 時間戳記、timeLimitSec（模擬測驗 900 秒，其餘 0）、answered 與 lastPicked／orderPicked（已作答未按下一題就離開，回來停在該題顯示解析且鎖定，不重複計分）。
+- 保存時機：開始挑戰、每題作答後（recordAnswer）、切題（nextQuestion）、段落排序點選（pickOrder）、離開挑戰（quitBtn／goView）、`visibilitychange` 隱藏與 `pagehide`。完成（finishSession，含逾時結算）或首頁卡片按「放棄」確認後清除。開始新挑戰時若已有未完成工作階段，先 confirm 提示將覆蓋，取消則不開始。
+- 回來繼續：首頁在「每日與挑戰」上方顯示未完成挑戰卡片（模式、進度第 X／Y 題、已答對數、已用或剩餘時間），「繼續挑戰」從該題繼續，「放棄」清除。挑戰畫面非計時模式顯示累計「已用 mm:ss」，結果頁顯示總用時（含離開期間）。
+- 時間照算：已用時間 = `floor((Date.now() - startedAt) / 1000)`，剩餘 = `timeLimitSec - 已用`，皆以牆鐘計算，離開、關閉 App 期間照算，不暫停、不重置。計時器每秒以牆鐘重算顯示（不再遞減計數）；回到前景（visibilitychange visible）立即重算。模擬測驗回來時若已逾時，`resumeSession` 直接以逾時結算（未作答計為未答），清除工作階段。
+- 匯出／匯入：匯出 JSON 新增 `session` 欄位（含未完成工作階段），匯入時驗證後還原，無效或缺漏則清除本機未完成工作階段。匯出 version 欄位為 0.2.1。
+- 資料安全：`validateSessionData` 驗證 version、mode、題目陣列與每題 inputType／promptHtml／typeLabel、index 範圍、startedAt 與數值欄位；損壞或版本不符直接丟棄並移除該鍵，不影響 App 啟動。localStorage 寫入失敗以 try/catch 忽略。
+- 測試：新增 `test_session.mjs`（DOM stub），`npm test` 改為依序執行 `test_data.mjs` 與 `test_session.mjs`。涵蓋中途保存重新載入續作（題目與選項順序不變）、已用時間含離開期間、模擬測驗逾時結算、已作答離開不重複計分、完成與放棄清除、損壞資料丟棄、匯出／匯入含工作階段，共 22 項檢查。
+
 ## 題庫規模
 
 - 原創題庫：單字 180 個（`data/vocab.js`）、綜合測驗 4 篇 20 題與文意選填 3 篇 15 題（`data/clozeBank.js`）、閱讀測驗 4 篇 16 題與篇章結構 3 組（`data/readingStructure.js`）。
@@ -59,9 +70,9 @@
 
 ## 最終產物（dist/）
 
-- `muslingo-0.2.0-arm64.apk`：11,319,891 bytes，SHA-256 `0597b66860a5fd0e58d9e9c72410925c2d86fa6f21e0a7cf50be8d581b9ca843`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.2.0（versionCode 2000）；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3，zipalign 驗證通過），可側載，非正式發行簽章。內含 `lib/arm64-v8a/libmuslingo_lib.so` 與 mipmap launcher 圖示資源（`aapt2 dump resources` 確認 `mipmap/ic_launcher` 與 `mipmap/ic_launcher_foreground`）。
-- `muslingo_0.2.0_amd64.deb`：3,094,168 bytes，SHA-256 `5d6ec0ed4f325cb49b928e438497d4d81279dddce6b5ac96645c1c9ec89f42dc`。Package `muslingo`，Version 0.2.0，Architecture amd64，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`，Maintainer `HaveLightII`；含 `usr/bin/muslingo`、desktop 檔與 hicolor 圖示（32x32、128x128、256x256@2）。
-- `index.html`：149,295 bytes，SHA-256 `f0f00a337305ad33f6b0fc8cecf490212b45e4c9afacbf3e80ce015a1f1c89cc`。與 `src/index.html` 內容相同，為 Cloudflare Pages 網頁版來源，含 favicon。
+- `muslingo-0.2.1-arm64.apk`：11,319,891 bytes，SHA-256 `e65dc197cfbec48d908a872cc9e30b44362c686e34a49e06f9d52b1b3051a771`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.2.1（versionCode 2001）；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3，zipalign 驗證通過），可側載，非正式發行簽章。內含 `lib/arm64-v8a/libmuslingo_lib.so` 與 mipmap launcher 圖示資源（`aapt2 dump resources` 確認 `mipmap/ic_launcher` 與 `mipmap/ic_launcher_foreground`）。
+- `muslingo_0.2.1_amd64.deb`：3,095,554 bytes，SHA-256 `61443c94179ce6e6b4dfb00d2aaafcaa6c3684e51ea76ddb1f08bce1c714e741`。Package `muslingo`，Version 0.2.1，Architecture amd64，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`，Maintainer `HaveLightII`；含 `usr/bin/muslingo`、desktop 檔與 hicolor 圖示（32x32、128x128、256x256@2）。
+- `index.html`：158,859 bytes，SHA-256 `e49b34a039c5d0721ebe78932cbf425e8c19c20ca7a0d926cd244c10d74e7e75`。與 `src/index.html` 內容相同，為 Cloudflare Pages 網頁版來源，含 favicon。
 
 ## 建置指令（遠端主機）
 
@@ -70,19 +81,19 @@
 - 圖示：`python3 scripts/makeIcons.py` 後 `npx tauri icon src-tauri/icons/icon.png`，再 `python3 scripts/makeIcons.py` 還原 1024 主圖。
 - Android：`export ANDROID_HOME=$HOME/Android/Sdk NDK_HOME=$HOME/Android/Sdk/ndk/27.2.12479018 JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`，再 `npx tauri android build --apk --target aarch64`；產出 `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk`。不要執行 `tauri android init`，以免還原 `enableEdgeToEdge()` 與圖示資源；若執行了，需重新移除該呼叫並重跑圖示產生。
 - 簽章：`java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <unsigned.apk> --out <輸出目錄>`。
-- Linux：`npx tauri build --bundles deb`；產出 `src-tauri/target/release/bundle/deb/muslingo_0.2.0_amd64.deb`。
+- Linux：`npx tauri build --bundles deb`；產出 `src-tauri/target/release/bundle/deb/muslingo_0.2.1_amd64.deb`。
 
 ## 驗證結果
 
-- `npm test`（`node test_data.mjs`）：JS 語法檢查通過；原創題庫與歷屆試題（112 至 114 學年度各詞彙 10 題、綜合測驗 5 題、文意選填 10 題；答案索引、選項數、空格標記、出處與官方連結）全部通過。
-- App 邏輯煙霧測試（Node DOM stub）：三年度歷屆題目產生（10／5／10／綜合 25 題）、歷屆試題畫面與官方 PDF 連結、紀錄匯出／匯入（含錯誤 JSON 拒絕）、Tauri Android class 偵測、歷屆 session 出處標籤渲染，皆通過。
-- APK：uber-apk-signer 簽章與驗證成功（zipalign、v2／v3）；build-tools `apksigner verify` 通過；`aapt2 dump badging` 確認 package 與版本 0.2.0；launcher 圖示資源存在。
+- `npm test`（`node test_data.mjs && node test_session.mjs`）：JS 語法檢查通過；原創題庫與歷屆試題全部通過；挑戰續作煙霧測試 22 項檢查通過（見 0.2.1 變更節）。
+- App 邏輯煙霧測試（Node DOM stub）：三年度歷屆題目產生（10／5／10／綜合 25 題）、歷屆試題畫面與官方 PDF 連結、紀錄匯出／匯入（含錯誤 JSON 拒絕）、Tauri Android class 偵測、歷屆 session 出處標籤渲染，皆通過（0.2.0 時驗證）。
+- APK：uber-apk-signer 簽章與驗證成功（zipalign、v2／v3）；build-tools `apksigner verify` 通過；`aapt2 dump badging` 確認 package 與版本 0.2.1（versionCode 2001）；launcher 圖示資源存在。
 - deb：`dpkg-deb -I` 與 `dpkg-deb -c` 檢查通過，含執行檔、desktop 檔與新圖示。
 - `dist/index.html` 與 `src/index.html` 以 `cmp` 確認相同。
 
 ## 未驗證項目
 
-- 未在實體 Android 裝置安裝執行 APK；狀態欄修正與新圖示的桌面顯示效果未經實體裝置驗證。未驗證 WebView 內 speechSynthesis 語音可用性（無語音時有文字提示降級）。
+- 未在實體 Android 裝置安裝執行 0.2.1 APK；挑戰續作的實機行為（關閉 App 後重開、系統回收 WebView）未經實體裝置驗證，僅 DOM stub 模擬重新載入。狀態欄修正與圖示已由使用者回報改善。未驗證 WebView 內 speechSynthesis 語音可用性（無語音時有文字提示降級）。
 - 未實際安裝 .deb 執行桌面版。
 - 登入與自動同步未實作，僅有提案文件與匯出／匯入過渡功能。
 - 歷屆閱讀測驗與篇章結構僅提供官方 PDF 連結，未在 App 內作答；綜合測驗第 16 至 20 題未收錄。

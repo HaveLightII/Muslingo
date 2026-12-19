@@ -85,6 +85,10 @@ html.tauriAndroid .topBar{top:max(env(safe-area-inset-top), 30px);}
 @keyframes pop{0%{transform:scale(.8);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
 .timer{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px 12px;}
 .timer.low{color:var(--bad);border-color:var(--bad);}
+.resumeCard{border:2px solid var(--accent);margin-top:14px;}
+.resumeActions{display:flex;gap:10px;margin-top:12px;}
+.resumeActions .primaryBtn{margin-top:0;flex:2;}
+.resumeActions .ghostBtn{margin-top:0;flex:1;}
 .qMeta{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
 .typeTag{background:var(--accent);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 11px;}
 .passage{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);font-size:16.5px;line-height:1.85;margin-bottom:12px;white-space:pre-wrap;}
@@ -1030,7 +1034,7 @@ function renderPastExam(){
   }
 }
 function exportStateText(){
-  return JSON.stringify({ app:'muslingo', version:'0.2.0', exportedAt:new Date().toISOString(), state:state }, null, 2);
+  return JSON.stringify({ app:'muslingo', version:'0.2.1', exportedAt:new Date().toISOString(), state:state, session:loadSavedSession() }, null, 2);
 }
 function importStateText(text){
   let parsed;
@@ -1044,6 +1048,11 @@ function importStateText(text){
   if(!window.confirm('匯入將覆蓋目前裝置上的學習紀錄，確定繼續？')){ return false; }
   state = Object.assign({}, defaultState, incoming);
   saveState();
+  const incomingSession = validateSessionData(parsed && parsed.session);
+  try{
+    if(incomingSession){ localStorage.setItem(sessionKey, JSON.stringify(incomingSession)); }
+    else{ localStorage.removeItem(sessionKey); }
+  }catch(e){}
   applyTheme();
   showToast('紀錄匯入完成。');
   goView('home');
@@ -1162,6 +1171,20 @@ function renderHome(){
   html += '<div class="card goalRow"><span class="modeIcon" style="background:#f59e0b">' + icon('target') + '</span>' +
     '<div class="grow"><b>今日目標：作答 ' + goal + ' 題</b><div class="bar light" style="margin-top:6px"><div class="barFill" style="width:' + goalPct + '%"></div></div></div>' +
     '<b>' + state.todayCount + ' / ' + goal + '</b></div>';
+  const savedSession = loadSavedSession();
+  if(savedSession){
+    const elapsed = sessionElapsedSec(savedSession);
+    const timeText = savedSession.exam
+      ? (sessionRemainingSec(savedSession) > 0
+          ? '剩餘時間 ' + formatTime(sessionRemainingSec(savedSession)) + '（離開期間照算）'
+          : '已逾時，繼續將直接結算')
+      : '已用時間 ' + formatTime(elapsed) + '（離開期間照算）';
+    html += '<div class="card resumeCard"><b>未完成的挑戰：' + escapeHtml(modeName(savedSession.mode)) + '</b>' +
+      '<p class="small" style="margin:6px 0 0">進度第 ' + (savedSession.index + 1) + ' / ' + savedSession.questions.length +
+      ' 題，已答對 ' + savedSession.correctCount + ' 題，' + timeText + '。</p>' +
+      '<div class="resumeActions"><button class="primaryBtn" id="resumeBtn">繼續挑戰</button>' +
+      '<button class="ghostBtn" id="discardBtn">放棄</button></div></div>';
+  }
   html += '<h2 class="sectionTitle">' + icon('sun') + '每日與挑戰</h2><div class="grid2">';
   html += '<button class="modeCard wideCard" data-start="daily"><span class="modeIcon" style="background:#f59e0b">' + icon('calendar') + '</span>' +
     '<span class="grow"><b>每日挑戰</b><span>' + (dailyDone ? '今天已完成，明天再來挑戰新題目。' : '今日精選 10 題，完成可獲得額外寶石。') + '</span></span>' +
@@ -1192,11 +1215,23 @@ function renderHome(){
     (state.totalAnswered ? '，正確率 ' + Math.round(state.totalCorrect / state.totalAnswered * 100) + '%。' : '。') +
     '<br>最佳連對 ' + state.bestCombo + ' 題。</p></div>';
   html += '</div>';
-  html += '<footer>muslingo 0.2.0，離線可用，進度保存在此裝置。一般練習題為原創；歷屆試題出處為大學入學考試中心，解析為原創。</footer>';
+  html += '<footer>muslingo 0.2.1，離線可用，進度保存在此裝置。一般練習題為原創；歷屆試題出處為大學入學考試中心，解析為原創。</footer>';
   appEl.innerHTML = html;
   bindTopBar();
   bindStartButtons();
   bindNavButtons();
+  const resumeBtn = document.getElementById('resumeBtn');
+  if(resumeBtn){ resumeBtn.addEventListener('click', resumeSession); }
+  const discardBtn = document.getElementById('discardBtn');
+  if(discardBtn){
+    discardBtn.addEventListener('click', function(){
+      if(window.confirm('確定放棄未完成的挑戰？進度將被清除。')){
+        clearSavedSession();
+        showToast('已放棄未完成的挑戰。');
+        renderHome();
+      }
+    });
+  }
 }
 function bindStartButtons(){
   appEl.querySelectorAll('[data-start]').forEach(function(btn){
@@ -1295,7 +1330,7 @@ function renderNav(){
   });
 }
 function goView(view){
-  if(session){ stopTimer(); session = null; }
+  if(session){ saveSession(); stopTimer(); session = null; }
   currentView = view;
   render();
   window.scrollTo(0, 0);
@@ -1311,7 +1346,166 @@ function render(){
   else if(currentView === 'result'){ renderResult(); }
   else { currentView = 'home'; renderHome(); }
 }
+const sessionKey = 'muslingoSessionV1';
+function validateSessionData(data){
+  if(!data || typeof data !== 'object' || data.version !== 1){ return null; }
+  if(typeof data.mode !== 'string' || !data.mode){ return null; }
+  if(!Array.isArray(data.questions) || !data.questions.length){ return null; }
+  const questionsOk = data.questions.every(function(q){
+    return q && typeof q === 'object' && typeof q.inputType === 'string' &&
+      typeof q.promptHtml === 'string' && typeof q.typeLabel === 'string';
+  });
+  if(!questionsOk){ return null; }
+  if(!Number.isInteger(data.index) || data.index < 0 || data.index >= data.questions.length){ return null; }
+  if(typeof data.startedAt !== 'number' || !isFinite(data.startedAt) || data.startedAt <= 0){ return null; }
+  const numericFields = ['hearts','combo','maxCombo','correctCount','answeredCount','xpGained','gemsGained','timeLimitSec'];
+  for(let i = 0; i < numericFields.length; i++){
+    if(typeof data[numericFields[i]] !== 'number' || !isFinite(data[numericFields[i]])){ return null; }
+  }
+  if(!Array.isArray(data.results)){ return null; }
+  return {
+    version:1,
+    mode:data.mode,
+    questions:data.questions,
+    index:data.index,
+    hearts:data.hearts,
+    combo:data.combo,
+    maxCombo:data.maxCombo,
+    correctCount:data.correctCount,
+    answeredCount:data.answeredCount,
+    xpGained:data.xpGained,
+    gemsGained:data.gemsGained,
+    exam:!!data.exam,
+    startedAt:data.startedAt,
+    timeLimitSec:data.timeLimitSec,
+    results:data.results,
+    answered:!!data.answered,
+    lastPicked:(data.lastPicked === undefined ? null : data.lastPicked),
+    orderPicked:Array.isArray(data.orderPicked) ? data.orderPicked : []
+  };
+}
+function loadSavedSession(){
+  try{
+    const raw = localStorage.getItem(sessionKey);
+    if(!raw){ return null; }
+    const valid = validateSessionData(JSON.parse(raw));
+    if(!valid){ localStorage.removeItem(sessionKey); return null; }
+    return valid;
+  }catch(e){
+    try{ localStorage.removeItem(sessionKey); }catch(e2){}
+    return null;
+  }
+}
+function saveSession(){
+  if(!session){ return; }
+  const data = {
+    version:1,
+    mode:session.mode,
+    questions:session.questions,
+    index:session.index,
+    hearts:session.hearts,
+    combo:session.combo,
+    maxCombo:session.maxCombo,
+    correctCount:session.correctCount,
+    answeredCount:session.answeredCount,
+    xpGained:session.xpGained,
+    gemsGained:session.gemsGained,
+    exam:session.exam,
+    startedAt:session.startedAt,
+    timeLimitSec:session.timeLimitSec,
+    results:session.results,
+    answered:session.answered,
+    lastPicked:(session.lastPicked === undefined ? null : session.lastPicked),
+    orderPicked:session.orderPicked || []
+  };
+  try{ localStorage.setItem(sessionKey, JSON.stringify(data)); }catch(e){}
+}
+function clearSavedSession(){
+  try{ localStorage.removeItem(sessionKey); }catch(e){}
+}
+function sessionElapsedSec(data){
+  return Math.max(0, Math.floor((Date.now() - data.startedAt) / 1000));
+}
+function sessionRemainingSec(data){
+  return data.timeLimitSec - sessionElapsedSec(data);
+}
+function resumeSession(){
+  const saved = loadSavedSession();
+  if(!saved){ showToast('沒有未完成的挑戰。'); renderHome(); return; }
+  session = Object.assign({}, saved, {
+    secondsLeft:saved.exam ? Math.max(0, sessionRemainingSec(saved)) : 0,
+    timerId:null
+  });
+  if(session.exam && sessionRemainingSec(saved) <= 0){
+    showToast('模擬測驗已逾時，直接結算。');
+    finishSession(true);
+    return;
+  }
+  const wasAnswered = session.answered;
+  const savedOrderPicked = session.orderPicked.slice();
+  currentView = 'quiz';
+  render();
+  window.scrollTo(0, 0);
+  if(wasAnswered){
+    session.answered = true;
+    session.orderPicked = savedOrderPicked;
+    restoreAnsweredUi();
+  }else if(savedOrderPicked.length){
+    session.orderPicked = savedOrderPicked;
+    appEl.querySelectorAll('[data-order]').forEach(function(el){
+      const idx = parseInt(el.getAttribute('data-order'), 10);
+      const pickedPos = session.orderPicked.indexOf(idx);
+      el.classList.toggle('picked', pickedPos >= 0);
+      el.querySelector('.seq').textContent = pickedPos >= 0 ? String(pickedPos + 1) : '?';
+    });
+    const submit = document.getElementById('orderSubmit');
+    if(submit){ submit.disabled = session.orderPicked.length !== session.questions[session.index].orderItems.length; }
+  }
+  startTimer();
+}
+function restoreAnsweredUi(){
+  const q = session.questions[session.index];
+  const lastResultItem = session.results[session.results.length - 1];
+  const isCorrect = !!(lastResultItem && lastResultItem.correct);
+  if(q.inputType === 'choice' || q.inputType === 'bank'){
+    appEl.querySelectorAll('[data-option]').forEach(function(el){
+      const idx = parseInt(el.getAttribute('data-option'), 10);
+      el.disabled = true;
+      if(idx === q.answer){ el.classList.add('correct'); }
+      else if(idx === session.lastPicked){ el.classList.add('wrong'); }
+      else if(q.inputType === 'bank'){ el.classList.add('used'); }
+    });
+  }else if(q.inputType === 'spell'){
+    const input = document.getElementById('spellInput');
+    const submit = document.getElementById('spellSubmit');
+    if(input){
+      input.value = String(session.lastPicked || '');
+      input.disabled = true;
+      input.style.borderColor = isCorrect ? 'var(--good)' : 'var(--bad)';
+    }
+    if(submit){ submit.disabled = true; }
+  }else if(q.inputType === 'order'){
+    appEl.querySelectorAll('[data-order]').forEach(function(el){
+      const idx = parseInt(el.getAttribute('data-order'), 10);
+      const pickedPos = session.orderPicked.indexOf(idx);
+      el.disabled = true;
+      el.classList.toggle('picked', pickedPos >= 0);
+      el.querySelector('.seq').textContent = pickedPos >= 0 ? String(pickedPos + 1) : '?';
+      el.classList.add(q.correctOrder[idx] === pickedPos ? 'correct' : 'wrong');
+    });
+    const submit = document.getElementById('orderSubmit');
+    if(submit){ submit.disabled = true; }
+    const reset = document.getElementById('orderReset');
+    if(reset){ reset.disabled = true; }
+  }
+  showFeedback(q, isCorrect);
+}
 function startSession(modeId){
+  const existing = loadSavedSession();
+  if(existing && !window.confirm('已有未完成的「' + modeName(existing.mode) + '」挑戰（第 ' +
+      (existing.index + 1) + ' / ' + existing.questions.length + ' 題），開始新挑戰將覆蓋它，確定繼續？')){
+    return;
+  }
   const questions = questionsForMode(modeId);
   if(!questions.length){
     showToast(modeId === 'review' ? '錯題本目前是空的，先去練習吧。' : '目前沒有可用題目。');
@@ -1330,21 +1524,26 @@ function startSession(modeId){
     gemsGained:0,
     exam:modeId === 'mock',
     secondsLeft:modeId === 'mock' ? 15 * 60 : 0,
+    startedAt:Date.now(),
+    timeLimitSec:modeId === 'mock' ? 15 * 60 : 0,
     timerId:null,
     results:[],
     answered:false,
+    lastPicked:null,
     orderPicked:[]
   };
+  saveSession();
   currentView = 'quiz';
   render();
   window.scrollTo(0, 0);
-  if(session.exam){ startTimer(); }
+  startTimer();
 }
-function startTimer(){
-  stopTimer();
-  session.timerId = setInterval(function(){
-    if(!session){ stopTimer(); return; }
-    session.secondsLeft--;
+function refreshTimerDisplay(){
+  if(!session){ return; }
+  const elapsedEl = document.getElementById('elapsedTimer');
+  if(elapsedEl){ elapsedEl.textContent = '已用 ' + formatTime(sessionElapsedSec(session)); }
+  if(session.exam){
+    session.secondsLeft = Math.max(0, sessionRemainingSec(session));
     const timerEl = document.getElementById('timer');
     if(timerEl){
       timerEl.textContent = formatTime(session.secondsLeft);
@@ -1355,6 +1554,15 @@ function startTimer(){
       showToast('時間到，自動交卷。');
       finishSession(true);
     }
+  }
+}
+function startTimer(){
+  stopTimer();
+  refreshTimerDisplay();
+  if(!session){ return; }
+  session.timerId = setInterval(function(){
+    if(!session){ stopTimer(); return; }
+    refreshTimerDisplay();
   }, 1000);
 }
 function stopTimer(){
@@ -1380,7 +1588,9 @@ function renderQuestion(){
   let html = topBarHtml();
   html += '<div class="quizHead"><button class="iconBtn" id="quitBtn" aria-label="離開練習">' + icon('x') + '</button>' +
     '<div class="bar light" style="flex:1"><div class="barFill" style="width:' + progressPct + '%"></div></div>' +
-    (session.exam ? '<span class="timer" id="timer">' + formatTime(session.secondsLeft) + '</span>' : heartsHtml()) +
+    (session.exam
+      ? '<span class="timer" id="timer">' + formatTime(Math.max(0, sessionRemainingSec(session))) + '</span>'
+      : heartsHtml() + '<span class="timer" id="elapsedTimer">已用 ' + formatTime(sessionElapsedSec(session)) + '</span>') +
     '</div>';
   html += '<div class="qMeta"><span class="typeTag">' + escapeHtml(q.typeLabel) + '</span>' +
     '<span class="small">第 ' + (session.index + 1) + ' / ' + session.questions.length + ' 題</span>' +
@@ -1420,7 +1630,8 @@ function renderQuestion(){
   appEl.innerHTML = html;
   bindTopBar();
   document.getElementById('quitBtn').addEventListener('click', function(){
-    stopTimer(); session = null; goView('home');
+    goView('home');
+    showToast('進度已保存，下次可從該題繼續（時間照算）。');
   });
   const speakBtn = document.getElementById('speakBtn');
   if(speakBtn){
@@ -1476,6 +1687,7 @@ function pickOrder(itemIndex, btn){
   });
   const submit = document.getElementById('orderSubmit');
   if(submit){ submit.disabled = session.orderPicked.length !== session.questions[session.index].orderItems.length; }
+  saveSession();
 }
 function correctAnswerText(q){
   if(q.inputType === 'spell'){ return q.answerText; }
@@ -1533,6 +1745,7 @@ function recordAnswer(q, isCorrect){
   session.results.push({ question:q, correct:isCorrect });
   checkAchievements();
   saveState();
+  saveSession();
 }
 function showFeedback(q, isCorrect){
   const feedback = document.getElementById('feedback');
@@ -1554,6 +1767,7 @@ function answerQuestion(optionIndex, btn){
   const q = session.questions[session.index];
   const isCorrect = optionIndex === q.answer;
   session.answered = true;
+  session.lastPicked = optionIndex;
   recordAnswer(q, isCorrect);
   appEl.querySelectorAll('[data-option]').forEach(function(el){
     const idx = parseInt(el.getAttribute('data-option'), 10);
@@ -1572,6 +1786,7 @@ function answerSpell(value){
   if(!normalized){ showToast('請先輸入你聽到的單字。'); return; }
   const isCorrect = normalized === q.answerText.toLowerCase();
   session.answered = true;
+  session.lastPicked = String(value || '');
   recordAnswer(q, isCorrect);
   const input = document.getElementById('spellInput');
   const submit = document.getElementById('spellSubmit');
@@ -1586,6 +1801,7 @@ function answerOrder(){
   const pickedOriginal = session.orderPicked.map(function(itemIdx){ return q.correctOrder[itemIdx]; });
   const isCorrect = pickedOriginal.every(function(value, i){ return value === i; });
   session.answered = true;
+  session.lastPicked = session.orderPicked.slice();
   recordAnswer(q, isCorrect);
   appEl.querySelectorAll('[data-order]').forEach(function(el){
     const idx = parseInt(el.getAttribute('data-order'), 10);
@@ -1602,6 +1818,8 @@ function nextQuestion(){
   if(!session.exam && session.hearts <= 0){ finishSession(false); return; }
   if(session.index + 1 >= session.questions.length){ finishSession(false); return; }
   session.index++;
+  session.lastPicked = null;
+  saveSession();
   renderQuestion();
   window.scrollTo(0, 0);
 }
@@ -1626,6 +1844,7 @@ let lastResult = null;
 function finishSession(timeUp){
   if(!session){ return; }
   stopTimer();
+  clearSavedSession();
   const total = session.questions.length;
   const answered = session.answeredCount;
   const pct = total ? Math.round(session.correctCount / total * 100) : 0;
@@ -1649,6 +1868,7 @@ function finishSession(timeUp){
     total:total, answered:answered, correct:session.correctCount, pct:pct,
     xpGained:session.xpGained, gemsGained:session.gemsGained,
     maxCombo:session.maxCombo, results:session.results,
+    elapsedSec:sessionElapsedSec(session),
     grade:gradeEstimate(pct), score:Math.round(pct)
   };
   session = null;
@@ -1671,7 +1891,7 @@ function renderResult(){
   let html = topBarHtml();
   html += '<section class="card resultHero"><p class="small" style="margin:0">' + modeName(r.mode) + (r.timeUp ? '（時間到交卷）' : '') + '完成</p>' +
     '<div class="score">' + (r.exam ? r.score + ' 分' : r.pct + '%') + '</div>' +
-    '<p style="margin:4px 0 0">答對 ' + r.correct + ' / ' + r.total + ' 題' +
+    '<p style="margin:4px 0 0">答對 ' + r.correct + ' / ' + r.total + ' 題，用時 ' + formatTime(r.elapsedSec || 0) + '（含離開期間）' +
     (r.exam ? '，學測級分估計約 <b>' + r.grade + ' 級分</b>（僅供練習參考）' : '') + '</p></section>';
   html += '<div class="statGrid">' +
     '<div class="statBox"><b>+' + r.xpGained + '</b><span>獲得 XP</span></div>' +
@@ -1716,6 +1936,11 @@ function renderResult(){
 if(/Android/.test(navigator.userAgent) && (window.__TAURI__ || window.__TAURI_INTERNALS__)){
   document.documentElement.classList.add('tauriAndroid');
 }
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden'){ saveSession(); }
+  else if(session){ refreshTimerDisplay(); }
+});
+window.addEventListener('pagehide', function(){ saveSession(); });
 applyTheme();
 touchDay();
 saveState();
