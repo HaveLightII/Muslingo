@@ -7,7 +7,7 @@
 - 單檔前端 `src/index.html` 同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），無 bundler、無後端、離線可用，進度存 localStorage（鍵 `muslingoStateV1`）。
 - 介面繁體中文（台灣用語），圖示為 inline SVG，JS 函數與變數為 camelCase。
 - GitHub 儲存庫：https://github.com/HaveLightII/Muslingo（origin `git@github.com:HaveLightII/Muslingo.git`，分支 `main`）。
-- GitHub Release：僅 `v0.1.0`（https://github.com/HaveLightII/Muslingo/releases/tag/v0.1.0）；0.2.0 未發布 Release（使用者未指示），產物在 `dist/`。
+- GitHub Release：`v0.2.0` 為 latest（https://github.com/HaveLightII/Muslingo/releases/tag/v0.2.0，資產含 0.2.0 apk、deb、index.html）；`v0.1.0` 保留未動。
 - 網頁版：https://muslingo.pages.dev ，push 到 `main` 後由 GitHub Actions workflow `.github/workflows/deploy-pages.yml` 以 Wrangler 自動部署 `src/index.html`（GitHub Secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`，值不寫入儲存庫）。背景：Cloudflare Pages 原生 Git integration 以 API 建立時回覆 HTTP 401、code 8000011，故改用 GitHub Actions 同步至既有 Direct Upload 專案 `muslingo`；不要把含 `.apk`／`.deb` 的 `dist/` 當輸出目錄。
 
 ## 授權與作者
