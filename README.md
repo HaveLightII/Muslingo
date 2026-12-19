@@ -59,17 +59,23 @@ java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <產出的 apk 路徑>
 
 ## Cloudflare Pages 部署
 
-網頁版以 Cloudflare Pages 原生 Git integration 同步 GitHub `main`：push 到 `main` 後自動部署最新版。`src/index.html` 與 `dist/index.html` 內容相同，為單檔版。
+網頁版已部署於 https://muslingo.pages.dev 。`src/index.html` 與 `dist/index.html` 內容相同，為單檔版。
 
-Pages 專案設定：
+目前以 Wrangler Direct Upload 部署（只上傳 `index.html`，不要把含 `.apk`／`.deb` 的 `dist/` 整包發布）：
+
+```sh
+mkdir -p /tmp/muslingo-pages
+cp src/index.html /tmp/muslingo-pages/index.html
+wrangler pages deploy /tmp/muslingo-pages --project-name muslingo --branch main
+```
+
+與 GitHub `main` 自動同步尚未達成：以 API 建立原生 Git integration 專案時，Cloudflare 回覆 Pages Git installation 內部錯誤（code 8000011）。待在 Cloudflare dashboard 重新授權／安裝 GitHub 整合（Workers & Pages → Create → Pages → Connect to Git，選擇 `HaveLightII/Muslingo`）後，改用下列設定，push 到 `main` 即自動部署；Direct Upload 專案無法直接轉換，屆時需刪除後以 Git integration 重建同名專案：
 
 - Project name：`muslingo`
 - Production branch：`main`
 - Root directory：`/`
 - Build command：`mkdir -p pages-dist && cp src/index.html pages-dist/`
 - Build output directory：`pages-dist`
-
-不要把 `dist/` 當作 Pages 輸出目錄，否則會連 `.apk` 與 `.deb` 一起發布。首次設定需在 Cloudflare dashboard 授權 GitHub 儲存庫 `HaveLightII/Muslingo`（Workers & Pages → Create → Pages → Connect to Git）。
 
 ## 最終產物（dist/）
 

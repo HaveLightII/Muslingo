@@ -60,5 +60,5 @@
 
 - 未在實體 Android 裝置安裝執行 APK；未驗證 WebView 內 speechSynthesis 語音可用性（無語音時有文字提示降級）。
 - 未實際安裝 .deb 執行桌面版。
-- Cloudflare Pages 尚未部署：2026-12-19 檢查裝置環境變數、shell rc 檔與 Wrangler 設定目錄，未找到可用 Cloudflare API token，`wrangler whoami` 顯示未登入；`muslingo.pages.dev` 尚不存在。同步方式採 Pages 原生 Git integration（project `muslingo`、production branch `main`、root `/`、build command `mkdir -p pages-dist && cp src/index.html pages-dist/`、output `pages-dist`），待使用者在 Cloudflare dashboard 授權 GitHub 儲存庫 `HaveLightII/Muslingo` 後建立專案並驗證部署對應最新 commit。不要把 `dist/` 當輸出目錄。
+- Cloudflare Pages 已部署：https://muslingo.pages.dev（2026-12-19 以裝置 `~/.config/cloudflare/api-token` 的權杖、Wrangler Direct Upload 部署，只上傳 `index.html`；curl 驗證 HTTP 200，內容 SHA-256 與 `src/index.html` 相同）。與 GitHub `main` 自動同步尚未達成：以 API 建立原生 Git integration 專案時 Cloudflare 回覆 code 8000011（Pages Git installation 內部錯誤）；待使用者在 Cloudflare dashboard 重新授權／安裝 GitHub 整合後，刪除 Direct Upload 專案並以 Git integration 重建同名專案（project `muslingo`、production branch `main`、root `/`、build command `mkdir -p pages-dist && cp src/index.html pages-dist/`、output `pages-dist`）。不要把 `dist/` 當輸出目錄。GitHub About homepage 已設為部署 URL。
 - 級分估計為練習用粗估，非官方換算。
