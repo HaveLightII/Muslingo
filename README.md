@@ -74,4 +74,6 @@ npx wrangler pages deploy dist
 
 ## 授權
 
-GPL-3.0-or-later。
+Copyright (C) 2026 HaveLightII
+
+本專案以 GNU General Public License v3 或更新版本（GPL-3.0-or-later）授權，完整授權文字見 [LICENSE](LICENSE)。

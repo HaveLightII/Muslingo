@@ -1,1 +1,15 @@
-{"description":"game-like 語言學習 App，著重臺灣高中學測英文複習","devDependencies":{"@tauri-apps/cli":"^2"},"license":"GPL-3.0-or-later","name":"muslingo","private":true,"scripts":{"tauri":"tauri","test":"node test_data.mjs"},"version":"0.1.0"}
+{
+  "name": "muslingo",
+  "version": "0.1.0",
+  "description": "game-like 語言學習 App，著重臺灣高中學測英文複習",
+  "author": "HaveLightII",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "test": "node test_data.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

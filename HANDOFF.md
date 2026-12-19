@@ -7,6 +7,13 @@
 - 單檔前端 `src/index.html` 同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），無 bundler、無後端、離線可用，進度存 localStorage（鍵 `muslingoStateV1`）。
 - 介面繁體中文（台灣用語），圖示為 inline SVG，JS 函數與變數為 camelCase。
 
+## 授權與作者
+
+- 作者：HaveLightII；Copyright (C) 2026 HaveLightII。
+- 授權：GNU General Public License v3 或更新版本（GPL-3.0-or-later），完整文字見根目錄 `LICENSE`（取自系統 `/usr/share/common-licenses/GPL-3`，674 行）。
+- `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` bundle（publisher／copyright／license／licenseFile）皆已標示作者與授權；bundle metadata 變更後已重新建置 .apk 與 .deb。
+- 本文件不寫死自身 commit hash，版本以 `git log` 為準。
+
 ## 功能摘要
 
 - 首頁：等級／XP 進度條、streak、寶石、今日目標（20 題）、每日挑戰、模擬測驗、錯題複習、六種題型入口、關卡地圖、成就牆、錯題本、累計表現。
@@ -26,8 +33,8 @@
 
 ## 最終產物（dist/）
 
-- `muslingo-0.1.0-arm64.apk`：11,274,499 bytes，SHA-256 `67a22829c814dd77202542b4e581f5d4a2eb5399fef6a0c345e9844191e3bff0`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.1.0；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3），可側載，非正式發行簽章。
-- `muslingo_0.1.0_amd64.deb`：3,098,580 bytes，SHA-256 `5f25c726dac6f686b47e13a19e30953dace5422967ac50471b57eea1f9ecb21e`。Package `muslingo`，Version 0.1.0，Architecture amd64，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`。
+- `muslingo-0.1.0-arm64.apk`：11,274,499 bytes，SHA-256 `dfa1592906f2633d6b41707bcfbb4fca4cbce5f9da3f9f86a89f2261bad5b3cd`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.1.0；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3），可側載，非正式發行簽章。
+- `muslingo_0.1.0_amd64.deb`：3,098,736 bytes，SHA-256 `6c79b12b22f67404fdb76ef0d4de54b2985cb160d5ee60e1cb56150b6402612b`。Package `muslingo`，Version 0.1.0，Architecture amd64，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`，Maintainer `HaveLightII`。
 - `index.html`：113,649 bytes，SHA-256 `49114abd436b43c3e98ef9060aa70e5f69475dfa0074b43a422706d9cd4fdb02`。與 `src/index.html` 內容相同，可部署至 Cloudflare Pages（上傳 `dist` 或 `npx wrangler pages deploy dist`）。
 
 ## 建置指令（遠端主機）
