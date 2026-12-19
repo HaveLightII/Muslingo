@@ -6,6 +6,8 @@
 - game-like 語言學習 App，著重臺灣高中學測英文複習；Tauri 2，版本 0.1.0，productName `muslingo`，identifier `tw.havelight.muslingo`。
 - 單檔前端 `src/index.html` 同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），無 bundler、無後端、離線可用，進度存 localStorage（鍵 `muslingoStateV1`）。
 - 介面繁體中文（台灣用語），圖示為 inline SVG，JS 函數與變數為 camelCase。
+- GitHub 儲存庫：https://github.com/HaveLightII/Muslingo（origin `git@github.com:HaveLightII/Muslingo.git`，分支 `main`）。
+- GitHub Release：`v0.1.0`，https://github.com/HaveLightII/Muslingo/releases/tag/v0.1.0，資產為 `dist/` 三個產物（.apk、.deb、index.html）。
 
 ## 授權與作者
 

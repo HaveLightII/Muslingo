@@ -2,6 +2,10 @@
 
 game-like 語言學習 App，著重臺灣高中學測英文複習。以 Tauri 2 實作，同一份單檔前端同時用於 Android、Linux 桌面與網頁版。離線可用、無後端，學習進度保存在裝置的 localStorage。
 
+GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
+
+下載：[muslingo 0.1.0 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.1.0)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
+
 ## 功能
 
 - 首頁：等級與 XP 進度條、連續天數 streak、寶石、今日目標、模式入口、成就牆與錯題本入口。
