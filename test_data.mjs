@@ -16,10 +16,10 @@ const dataPart = scriptText.split('const iconPaths')[0];
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  dataPart + '\nthis.__data = { vocabData, clozeData, bankData, readingData, structureData, pastExamData };',
+  dataPart + '\nthis.__data = { vocabData, clozeData, bankData, readingData, structureData, pastExamData, ceecData };',
   sandbox
 );
-const { vocabData, clozeData, bankData, readingData, structureData, pastExamData } = sandbox.__data;
+const { vocabData, clozeData, bankData, readingData, structureData, pastExamData, ceecData } = sandbox.__data;
 
 let failures = 0;
 function check(condition, message) {
@@ -117,6 +117,24 @@ pastExamData.forEach((exam) => {
   });
   console.log(`歷屆試題 ${exam.year}：詞彙 ${exam.vocab.length} 題、綜合測驗 ${exam.cloze.questions.length} 題、文意選填 ${exam.bank.answers.length} 題`);
 });
+
+check(ceecData && typeof ceecData === 'object', 'ceecData 不存在');
+const ceecSeen = new Set();
+['3', '4', '5', '6'].forEach((level) => {
+  const rows = ceecData[level];
+  check(Array.isArray(rows) && rows.length === 1002, `7000 單字第 ${level} 級不是 1002 字`);
+  rows.forEach((row, i) => {
+    check(Array.isArray(row) && row.length === 2 && !!row[0] && !!row[1],
+      `ceec[${level}][${i}] 格式錯誤`);
+    check(!ceecSeen.has(row[0].toLowerCase()), `7000 單字重複：${row[0]}`);
+    ceecSeen.add(row[0].toLowerCase());
+    const lines = row[1].split('\n');
+    check(lines.length >= 6, `ceec ${row[0]} 背面行數不足`);
+    check(lines[0].includes(')'), `ceec ${row[0]} 首行缺詞性與中譯`);
+  });
+  console.log(`7000 單字第 ${level} 級：${rows.length} 字`);
+});
+check(ceecSeen.size === 4008, `7000 單字 3~6 級總數 ${ceecSeen.size} 不是 4008`);
 
 if (failures > 0) {
   console.error(`共 ${failures} 項檢查失敗`);

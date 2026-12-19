@@ -4,12 +4,13 @@ game-like 語言學習 App，著重臺灣高中學測英文複習。以 Tauri 2 
 
 GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 
-下載：[muslingo 0.2.2 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.2.2)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
+下載：[muslingo 0.3.0 Release](https://github.com/HaveLightII/Muslingo/releases/tag/v0.3.0)（Android `.apk`、Ubuntu／Debian `.deb`、網頁版 `index.html`）。
 
 ## 功能
 
 - 首頁：等級與 XP 進度條、連續天數 streak、寶石、今日目標、模式入口、成就牆與錯題本入口。
 - 歷屆試題：112 至 114 學年度學測英文詞彙（各 10 題）、綜合測驗（各第 11 至 15 題）與文意選填（各第 21 至 30 題），可依年度與題型篩選，逐題作答附繁體中文解析，計入 XP、錯題本與間隔複習，並顯示出處。閱讀測驗與篇章結構不收錄長文原文，改提供大考中心官方試題 PDF 連結對照作答。
+- 7000 單字練習區：大考中心高中英文參考詞彙表 7000 單字第 3 至 6 級（共 4008 字）單字卡與測驗，可依級別（3／4／5／6／全部）練習並查看熟練與不熟進度。單字卡可發音、翻面看中譯解釋、搭配與例句，並標示不熟或已會；測驗每個選項旁可標示不熟（不影響作答），不熟字之後優先出現。答對且未標示不熟的字視為熟練，之後不再作為題目或干擾選項出現；可查看不熟清單與重置熟練紀錄（全部或依級別）。字卡內容來自作者 homepage 專案的詞彙表資料（`scripts/importCeec.py` 匯入）。
 - 挑戰續作：挑戰中途離開會自動保存進度，回到首頁可從該題繼續；用時以牆鐘計算，離開期間照算，模擬測驗逾時回來直接結算。
 - 紀錄備份：匯出／匯入 JSON（下載、複製貼上、檔案匯入，含未完成挑戰），可備份或搬移學習紀錄；跨裝置自動同步的登入方案見 [docs/login-sync-proposal.md](docs/login-sync-proposal.md)（提案，尚未實作）。
 - 學測題型練習（以下題目皆為原創，非歷屆試題原文，解析為繁體中文）：
@@ -28,10 +29,12 @@ GitHub 儲存庫：https://github.com/HaveLightII/Muslingo
 ## 專案結構
 
 - `src/index.html`：單檔前端（HTML、CSS、JS 與題庫全內嵌），同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），不使用 bundler。
-- `data/`：題庫來源檔（`vocab.js`、`clozeBank.js`、`readingStructure.js`、`pastExam.js`），內容已組裝進 `src/index.html`；修改題庫後需重新組裝。
+- `data/`：題庫來源檔（`vocab.js`、`clozeBank.js`、`readingStructure.js`、`pastExam.js`、`ceec7000.js`），內容已組裝進 `src/index.html`；修改題庫後需重新組裝。
 - `docs/login-sync-proposal.md`：登入與跨裝置同步方案提案。
-- `src-tauri/`：Tauri 2 專案（版本 0.2.2，identifier `tw.havelight.muslingo`）。
-- `test_data.mjs`：題庫資料完整性檢查（JS 語法、答案索引、選項數、空格標記等）。
+- `src-tauri/`：Tauri 2 專案（版本 0.3.0，identifier `tw.havelight.muslingo`）。
+- `test_data.mjs`：題庫資料完整性檢查（JS 語法、答案索引、選項數、空格標記、7000 單字各級字數等）。
+- `test_session.mjs`：挑戰續作煙霧測試。`test_ceec.mjs`：7000 單字熟練排除、不熟標示與優先出題、重置、匯出／匯入與續作測試。
+- `scripts/importCeec.py`：自 homepage 專案匯入 7000 單字 3~6 級字卡，產生 `data/ceec7000.js` 並併入 `src/index.html`。
 - `scripts/makeIcons.py`：以 Pillow 繪製 App 圖示（幾何 M 結合書頁意象，1024x1024），再以 `npx tauri icon src-tauri/icons/icon.png` 產生全套圖示。
 - `dist/`：最終產物。
 
@@ -71,8 +74,8 @@ java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <產出的 apk 路徑>
 
 ## 最終產物（dist/）
 
-- `muslingo-0.2.2-arm64.apk`：Android arm64，已以 uber-apk-signer 以 debug 金鑰簽章，可直接側載；非正式發行簽章。
-- `muslingo_0.2.2_amd64.deb`：Ubuntu／Debian amd64 安裝包，`sudo apt install ./muslingo_0.2.2_amd64.deb`。含 AppStream metainfo，Ubuntu 應用中心可顯示開發者、授權、圖示與中文描述。
+- `muslingo-0.3.0-arm64.apk`：Android arm64，已以 uber-apk-signer 以 debug 金鑰簽章，可直接側載；非正式發行簽章。
+- `muslingo_0.3.0_amd64.deb`：Ubuntu／Debian amd64 安裝包，`sudo apt install ./muslingo_0.3.0_amd64.deb`。含 AppStream metainfo，Ubuntu 應用中心可顯示開發者、授權、圖示與中文描述。
 - `index.html`：Cloudflare Pages 單檔版。
 
 各產物的大小與 SHA-256 見 `HANDOFF.md`。

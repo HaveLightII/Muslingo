@@ -31,6 +31,11 @@
   </keywords>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.3.0" date="2026-12-19">
+      <description>
+        <p>新增大考中心 7000 單字第 3 至 6 級練習區，含單字卡、測驗、不熟標示與熟練排除。</p>
+      </description>
+    </release>
     <release version="0.2.2" date="2026-12-19">
       <description>
         <p>補齊 .deb 的 AppStream metainfo 與套件資訊，Ubuntu 應用中心可正確顯示開發者、授權、圖示與中文描述。</p>
