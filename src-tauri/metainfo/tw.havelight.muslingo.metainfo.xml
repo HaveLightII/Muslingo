@@ -31,6 +31,11 @@
   </keywords>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.3.1" date="2026-12-21">
+      <description>
+        <p>App 圖示改為 18% 圓角圖示，四角透明。</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-19">
       <description>
         <p>新增大考中心 7000 單字第 3 至 6 級練習區，含單字卡、測驗、不熟標示與熟練排除。</p>

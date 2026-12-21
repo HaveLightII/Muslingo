@@ -168,7 +168,7 @@ function loadApp(storage) {
   app.nextQuestion();
   const exported = app.exportStateText();
   const parsed = JSON.parse(exported);
-  check(parsed.version === '0.3.0', '匯出 version 為 0.3.0');
+  check(parsed.version === '0.3.1', '匯出 version 為 0.3.1');
   check(parsed.state.ceec.mastered[masteredKey] === true, '匯出包含熟練紀錄');
   check(parsed.state.ceec.unfamiliar[unfamiliarKey] === true, '匯出包含不熟清單');
   check(parsed.session && parsed.session.mode === 'ceec:all', '匯出包含未完成測驗');

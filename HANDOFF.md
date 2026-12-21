@@ -1,20 +1,20 @@
-# HANDOFF：muslingo 0.3.0
+# HANDOFF：muslingo 0.3.1
 
 ## 最終狀態
 
-- 專案位於遠端 Ubuntu 主機 `havelight-ubuntu-main` 的 `/home/havelight/gits/muslingo/`，2026-12-19 完成 0.3.0 修改並 push 到 GitHub `main`，已發布 GitHub Release `v0.3.0` 為 latest（本文件不寫死自身 commit hash，版本以 `git log` 為準）。
-- game-like 語言學習 App，著重臺灣高中學測英文複習；Tauri 2，版本 0.3.0，productName `muslingo`，identifier `tw.havelight.muslingo`。
+- 專案位於遠端 Ubuntu 主機 `havelight-ubuntu-main` 的 `/home/havelight/gits/muslingo/`，2026-12-21 完成 0.3.1 修改並 push 到 GitHub `main`，已發布 GitHub Release `v0.3.1` 為 latest（本文件不寫死自身 commit hash，版本以 `git log` 為準）。
+- game-like 語言學習 App，著重臺灣高中學測英文複習；Tauri 2，版本 0.3.1，productName `muslingo`，identifier `tw.havelight.muslingo`。
 - 單檔前端 `src/index.html` 同時作為網頁版與 Tauri 前端（`frontendDist` 指向 `../src`），無 bundler、無後端、離線可用，進度存 localStorage（鍵 `muslingoStateV1`）。
 - 介面繁體中文（台灣用語），圖示為 inline SVG，JS 函數與變數為 camelCase。
 - GitHub 儲存庫：https://github.com/HaveLightII/Muslingo（origin `git@github.com:HaveLightII/Muslingo.git`，分支 `main`）。
-- GitHub Release：`v0.3.0` 為 latest（https://github.com/HaveLightII/Muslingo/releases/tag/v0.3.0，資產含 0.3.0 apk、deb、index.html）；`v0.1.0`、v0.2.0、v0.2.1 與 v0.2.2 保留未動。
+- GitHub Release：`v0.3.1` 為 latest（https://github.com/HaveLightII/Muslingo/releases/tag/v0.3.1，資產含 0.3.1 apk、deb、index.html）；`v0.1.0`、v0.2.0、v0.2.1、v0.2.2 與 v0.3.0 保留未動。
 - 網頁版：https://muslingo.pages.dev ，push 到 `main` 後由 GitHub Actions workflow `.github/workflows/deploy-pages.yml` 以 Wrangler 自動部署 `src/index.html`（GitHub Secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`，值不寫入儲存庫）。背景：Cloudflare Pages 原生 Git integration 以 API 建立時回覆 HTTP 401、code 8000011，故改用 GitHub Actions 同步至既有 Direct Upload 專案 `muslingo`；不要把含 `.apk`／`.deb` 的 `dist/` 當輸出目錄。
 
 ## 授權與作者
 
 - 作者：HaveLightII；Copyright (C) 2026 HaveLightII。
 - 授權：GNU General Public License v3 或更新版本（GPL-3.0-or-later），完整文字見根目錄 `LICENSE`。
-- `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` bundle（publisher／copyright／license／licenseFile）皆已標示作者與授權，版本皆為 0.3.0。
+- `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` bundle（publisher／copyright／license／licenseFile）皆已標示作者與授權，版本皆為 0.3.1。
 
 ## 功能摘要
 
@@ -83,6 +83,13 @@
 - 測試：新增 `test_ceec.mjs`（`npm test` 依序執行 test_data、test_session、test_ceec），涵蓋各級字數、答對熟練與題目／干擾選項排除、答錯不熟練、不熟標示與優先出題（測驗與單字卡）、標示不熟答對仍不熟練、已會排除、依級別與全部重置、全部熟練回傳空題組、匯出／匯入含新狀態、測驗中途續作；`test_data.mjs` 新增 ceecData 檢查（各級 1002 字、總數 4008、不重複、背面格式）。
 - 版本升 0.3.0（package.json、tauri.conf.json、Cargo.toml／Cargo.lock、src/index.html 頁尾與匯出 version、metainfo releases 新增 0.3.0）。
 
+## 0.3.1 變更：18% 圓角圖示
+
+- App 圖示改為圓角半徑為圖示邊長 18% 的圓角圖示，四角透明；圖案主體（幾何 M／書頁意象、黃色星芒、靛藍至青色漸層）不變。
+- `scripts/makeIcons.py` 在 4 倍超取樣階段以 `rounded_rectangle` 遮罩（`radius=round(S * 0.18)`，1024 主圖半徑約 184 px）套用 alpha，再縮放至 1024x1024 主圖 `src-tauri/icons/icon.png`；其後以 `npx tauri icon src-tauri/icons/icon.png` 重新產生桌面 PNG、Windows Square／StoreLogo、`icon.ico`、`icon.icns`、iOS AppIcon 與 Android mipmap（`src-tauri/gen/android/.../mipmap-*/ic_launcher.png` 與 `ic_launcher_foreground.png` 四角透明；`ic_launcher_round.png` 原為圓形遮罩，內容未變），再重跑 `makeIcons.py` 還原 1024 主圖。iOS 圖示由 `tauri icon` 攤平為不透明（四角白色），顯示時由 iOS 系統圓角遮罩裁切；Android 與 iOS 系統遮罩會再裁切圖案邊緣。
+- 網頁版 favicon 同步更新為 64x64 圓角版（`src/index.html` 內嵌 PNG data URI，四角透明）。
+- 版本升 0.3.1（package.json、tauri.conf.json、Cargo.toml／Cargo.lock、`src/index.html` 頁尾與匯出 version、metainfo releases 新增 0.3.1、README 下載連結與產物檔名、`test_ceec.mjs` 匯出 version 檢查）。
+
 ## 題庫規模
 
 - 原創題庫：單字 180 個（`data/vocab.js`）、綜合測驗 4 篇 20 題與文意選填 3 篇 15 題（`data/clozeBank.js`）、閱讀測驗 4 篇 16 題與篇章結構 3 組（`data/readingStructure.js`）。
@@ -92,31 +99,31 @@
 
 ## 最終產物（dist/）
 
-- `muslingo-0.3.0-arm64.apk`：11,786,835 bytes，SHA-256 `505503d2d729c328c04ecea96bc6031ce94355c53977b67784f855f2365d7886`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.3.0（versionCode 3000）；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3，zipalign 驗證通過），可側載，非正式發行簽章。
-- `muslingo_0.3.0_amd64.deb`：3,570,166 bytes，SHA-256 `be94a2ca15d4a6cd7eca4969c244ea22913ff67f2bc5041698b3def0be2276ab`。Package `muslingo`，Version 0.3.0，Architecture amd64，Section education，Homepage https://muslingo.pages.dev，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`，Maintainer `HaveLightII`，Description 含繁體中文長描述；含 `usr/bin/muslingo`、desktop 檔（Categories=Education）、AppStream metainfo 與 hicolor 圖示（32x32、64x64、128x128、256x256、256x256@2）。
-- `index.html`：1,574,721 bytes，SHA-256 `db7937bc85d3e69ca276b8fc8dfc4de031795e4e17572bdff0c6906368262549`。與 `src/index.html` 內容相同，為 Cloudflare Pages 網頁版來源，含 favicon。
+- `muslingo-0.3.1-arm64.apk`：11,815,507 bytes，SHA-256 `909eb77a6c245964c7e28cd4ad0a51ce3838baa5b0a91ff18e745b3b1e93a412`。arm64-v8a，package `tw.havelight.muslingo`，versionName 0.3.1（versionCode 3001）；以 `~/bin/uber-apk-signer-1.3.0.jar` 以 debug 金鑰簽章（v2／v3，zipalign 驗證通過），可側載，非正式發行簽章。
+- `muslingo_0.3.1_amd64.deb`：3,577,296 bytes，SHA-256 `8730ecb7d20e244b7c85a982188ab3c446860b9d180acfdbd97539c507d7eb6e`。Package `muslingo`，Version 0.3.1，Architecture amd64，Section education，Homepage https://muslingo.pages.dev，Depends `libwebkit2gtk-4.1-0, libgtk-3-0`，Maintainer `HaveLightII`，Description 含繁體中文長描述；含 `usr/bin/muslingo`、desktop 檔（Categories=Education）、AppStream metainfo 與 hicolor 圖示（32x32、64x64、128x128、256x256、256x256@2）。
+- `index.html`：1,575,569 bytes，SHA-256 `4fad115390a668bca48a00a8deffcfe18eac06beeb0ef1074095f82253f280c2`。與 `src/index.html` 內容相同，為 Cloudflare Pages 網頁版來源，含 favicon。
 
 ## 建置指令（遠端主機）
 
 - 環境：Node v22.22.1、npm 9.2.0、cargo／rustc 1.99.0、Android SDK `~/Android/Sdk`、NDK 27.2.12479018。
 - `npm install`；`npm test`
-- 圖示：`python3 scripts/makeIcons.py` 後 `npx tauri icon src-tauri/icons/icon.png`，再 `python3 scripts/makeIcons.py` 還原 1024 主圖。
+- 圖示：`python3 scripts/makeIcons.py`（18% 圓角、四角透明）後 `npx tauri icon src-tauri/icons/icon.png`，再 `python3 scripts/makeIcons.py` 還原 1024 主圖。
 - Android：`export ANDROID_HOME=$HOME/Android/Sdk NDK_HOME=$HOME/Android/Sdk/ndk/27.2.12479018 JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`，再 `npx tauri android build --apk --target aarch64`；產出 `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk`。不要執行 `tauri android init`，以免還原 `enableEdgeToEdge()` 與圖示資源；若執行了，需重新移除該呼叫並重跑圖示產生。
 - 簽章：`java -jar ~/bin/uber-apk-signer-1.3.0.jar --apks <unsigned.apk> --out <輸出目錄>`。
-- Linux：`npx tauri build --bundles deb`；產出 `src-tauri/target/release/bundle/deb/muslingo_0.3.0_amd64.deb`。
+- Linux：`npx tauri build --bundles deb`；產出 `src-tauri/target/release/bundle/deb/muslingo_0.3.1_amd64.deb`。
 
 ## 驗證結果
 
 - `npm test`（`node test_data.mjs && node test_session.mjs && node test_ceec.mjs`）：JS 語法檢查通過；原創題庫、歷屆試題與 7000 單字資料全部通過；挑戰續作煙霧測試 22 項、7000 單字煙霧測試（熟練排除、不熟優先、重置、匯出／匯入、續作）全部通過。
 - App 邏輯煙霧測試（Node DOM stub）：三年度歷屆題目產生（10／5／10／綜合 25 題）、歷屆試題畫面與官方 PDF 連結、紀錄匯出／匯入（含錯誤 JSON 拒絕）、Tauri Android class 偵測、歷屆 session 出處標籤渲染，皆通過（0.2.0 時驗證）。
-- APK：uber-apk-signer 簽章與驗證成功（zipalign、v2／v3）；build-tools `apksigner verify` 通過；`aapt2 dump badging` 確認 package 與版本 0.3.0（versionCode 3000）。
-- deb：`dpkg-deb -I` 確認 Maintainer、Section、Homepage 與繁體中文長描述（無 `(none)`、無亂碼）；`dpkg-deb -c` 含 metainfo、desktop 與 hicolor 圖示（32／64／128／256）；解出 desktop 確認 Categories=Education、Icon=muslingo；`appstreamcli validate` 通過。
-- `dist/index.html` 與 `src/index.html` 以 `cmp` 確認相同。
+- APK：uber-apk-signer 簽章與驗證成功（zipalign、v2／v3）；build-tools `apksigner verify` 通過，簽署憑證 SHA-256 與 0.3.0 相同（`1e08a903aef9c3a721510b64ec764d01d3d094eb954161b62544ea8f187b5953`）；`aapt2 dump badging` 確認 package 與版本 0.3.1（versionCode 3001）；APK 內 432x432 adaptive foreground 圖示四角透明。
+- deb：`dpkg-deb -I` 確認 Version 0.3.1、Maintainer、Section、Homepage 與繁體中文長描述（無 `(none)`、無亂碼）；`dpkg-deb -c` 含 metainfo、desktop 與 hicolor 圖示（32／64／128／256）；解出 desktop 確認 Categories=Education、Icon=muslingo，解出 256x256 圖示四角透明、上緣中央不透明；`appstreamcli validate --no-net` 通過（4 項 info：summary／description 首字未大寫）。
+- `dist/index.html` 與 `src/index.html` 以 `cmp` 確認相同。主圖 `icon.png` 四角 alpha 為 0、距角約 184 px 處上緣與左緣不透明，符合 18% 圓角半徑。
 
 ## 未驗證項目
 
-- 未在實體 Android 裝置安裝執行 0.3.0 APK（7000 單字練習區實機操作未驗證）；挑戰續作的實機行為（關閉 App 後重開、系統回收 WebView）未經實體裝置驗證，僅 DOM stub 模擬重新載入。狀態欄修正與圖示已由使用者回報改善。未驗證 WebView 內 speechSynthesis 語音可用性（無語音時有文字提示降級）。
-- 0.2.1 deb 已由使用者安裝（截圖確認）；0.2.2 與 0.3.0 deb 未實際安裝，Ubuntu 應用中心顯示待使用者確認。
+- 未在實體 Android 裝置安裝執行 0.3.1 APK（7000 單字練習區實機操作與 18% 圓角圖示桌面顯示未驗證）；挑戰續作的實機行為（關閉 App 後重開、系統回收 WebView）未經實體裝置驗證，僅 DOM stub 模擬重新載入。狀態欄修正與圖示已由使用者回報改善。未驗證 WebView 內 speechSynthesis 語音可用性（無語音時有文字提示降級）。
+- 0.2.1 deb 已由使用者安裝（截圖確認）；0.2.2、0.3.0 與 0.3.1 deb 未實際安裝，Ubuntu 應用中心顯示與圓角圖示顯示待使用者確認。
 - 登入與自動同步未實作，僅有提案文件與匯出／匯入過渡功能。
 - 歷屆閱讀測驗與篇章結構僅提供官方 PDF 連結，未在 App 內作答；綜合測驗第 16 至 20 題未收錄。
 - 級分估計為練習用粗估，非官方換算。

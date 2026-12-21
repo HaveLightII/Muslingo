@@ -5,8 +5,9 @@ Design: a bold geometric letter M whose two stems read as the covers of an
 open book, with a small four-point spark above the center notch. Flat colors
 only (indigo-to-cyan gradient background matching the app accent colors,
 white foreground, yellow spark), no text. The foreground stays inside the
-central ~66% safe zone so Android adaptive-icon masks do not crop it; the
-background is full-bleed so it can serve as the adaptive background layer.
+central ~66% safe zone so Android adaptive-icon masks do not crop it.
+The icon corners are rounded with a radius of 18% of the icon size and
+transparent outside the rounded rectangle.
 Run `npx tauri icon src-tauri/icons/icon.png` afterwards to generate the
 full icon set (Android mipmap, Linux, Windows, iOS).
 """
@@ -54,6 +55,11 @@ for i in range(8):
     angle = -math.pi / 2 + i * math.pi / 4
     spark.append(pt(cx + r * math.cos(angle), cy + r * math.sin(angle)))
 d.polygon(spark, fill=yellow)
+
+mask = Image.new("L", (S, S), 0)
+maskDraw = ImageDraw.Draw(mask)
+maskDraw.rounded_rectangle([0, 0, S - 1, S - 1], radius=round(S * 0.18), fill=255)
+img.putalpha(mask)
 
 img = img.resize((SIZE, SIZE), Image.LANCZOS)
 out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src-tauri", "icons")
